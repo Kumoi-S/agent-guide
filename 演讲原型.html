@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f5ed">
+<title>Agent 使用：从入门到进阶 · 演讲原型</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper:#f7f6ef; --ink:#202c28; --green:#20594b; --muted:#56665e;
+    --line:#c7cec2; --faint:#eaeee5; --orange:#a24a2f;
+    --serif:"Baskervville",Georgia,"Songti SC","Noto Serif CJK SC","Source Han Serif SC",SimSun,serif;
+    --sans:"Inter","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    --mono:"IBM Plex Mono",Consolas,"Microsoft YaHei",monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--ink);background:var(--paper);font:clamp(16px,1.4vw,24px)/1.65 var(--sans)}
+  button,a{font:inherit;color:inherit}
+  button{cursor:pointer;background:none;border:0}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+  button:disabled{cursor:default;opacity:.3}
+  [hidden]{display:none!important}
+  #deck{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+  .bar,.foot{padding-inline:clamp(20px,4.4vw,86px);display:flex;align-items:center;gap:1em}
+  .bar{height:clamp(56px,8vh,85px);border-bottom:1px solid var(--line);justify-content:space-between;flex:none}
+  .brand,.tools,.pager,.contents-button,.fullscreen,.sect-head,.tabs,.art-caption{display:flex;align-items:center}
+  .brand{gap:.85em;font-size:clamp(12px,.98vw,17px);letter-spacing:.045em;font-weight:650}
+  .brand .soft{font-weight:400;letter-spacing:.12em;border-left:1px solid var(--line);padding-left:1em}
+  .mark{width:25px;height:25px;background:var(--green);display:grid;place-items:center}
+  .mark:after{content:"";width:12px;height:12px;border:1px solid var(--paper);transform:rotate(-30deg) skew(14deg);box-shadow:-2px 2px var(--green),-3px 3px var(--paper)}
+  .tools{gap:1.6em}.tools button{font-size:clamp(13px,.95vw,17px);gap:.48em;padding:.4em .15em}
+  .tools button:hover,.chapter:hover,.close:hover,.toc-list button:hover{color:var(--green);background:var(--faint)}
+  .icon{width:1.15em;height:1.15em;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  main{flex:1;display:flex;align-items:center;justify-content:center;padding:clamp(22px,4.2vh,56px) clamp(24px,7vw,160px)}
+  .slide{width:100%;max-width:1560px}
+  .slide:focus{outline:none}
+  .sect-head,.eyebrow,.stamp,.art-caption,.source,.meta{font-size:clamp(12px,.95vw,17px);letter-spacing:.045em}
+  .sect-head,.eyebrow,.stamp{color:var(--green);font-weight:650}
+  .sect-head{gap:.8em;margin:0 0 .65em}.sect-head:before,.eyebrow:before{content:"";display:inline-block;background:var(--orange);width:1.9em;height:2px;vertical-align:middle}
+  .eyebrow:before{margin-right:.8em}.eyebrow{margin:0 0 1.5em}
+  .mono,.stamp,.fig-no,.pagecount,.chapter-index,.number,code{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .stamp,.fig-no,.chapter-index{color:var(--orange)}
+  h1,h2,h3,p,figure,dl,dd,blockquote,ol{margin:0}
+  h1,h2,h3,.quote,.questions p{font-family:var(--serif)}
+  h1{font-size:clamp(58px,6.6vw,133px);line-height:1.12;font-weight:500;letter-spacing:-.045em}
+  h1 .title-cn{display:block;color:var(--green);font-size:.81em;letter-spacing:-.045em;margin-top:.12em}
+  h2{font-size:clamp(34px,3.5vw,75px);font-weight:600;line-height:1.23;letter-spacing:-.045em;margin:0 0 .22em}
+  h3{font-size:clamp(24px,2vw,42px);line-height:1.4;font-weight:600}
+  .lead,.cover-intro{color:var(--muted);max-width:52em}
+  .lead{margin:0 0 clamp(17px,3.2vh,44px)}
+  .cover-intro{max-width:28em;margin-top:1.25em}
+  .cover-grid,.split{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(22px,4vw,90px)}
+  .cover-grid{grid-template-columns:1.04fr 1fr;gap:3.2vw}
+  .cover-art{margin:0 auto;width:100%;max-width:680px;min-width:0}
+  .cover-art svg{width:100%;height:auto;display:block}
+  .art-caption{border-top:1px solid var(--line);gap:.9em;padding-top:.65em;color:var(--muted)}
+  .fig-no{font:italic 1.12em Georgia,serif;white-space:nowrap}
+  .questions{display:grid;grid-template-columns:1fr 1fr;gap:3.5vw;padding-top:1.1em;border-top:1px solid var(--line);margin-top:clamp(22px,5vh,64px)}
+  .questions>div{display:flex;align-items:baseline;gap:.75em}.questions p{font-weight:600;font-size:1.08em}
+  .questions .number{font-size:.82em;color:var(--orange)}
+  .foot{flex:none;min-height:clamp(58px,8vh,86px);border-top:1px solid var(--line);justify-content:space-between;position:relative}
+  .progress{position:absolute;top:-2px;left:0;height:2px;background:var(--green);transition:width .18s ease}
+  .chapters{display:flex;gap:clamp(6px,1.1vw,24px);flex-wrap:wrap}
+  .chapter{font-size:clamp(12px,1vw,17px);color:var(--muted);padding:.32em .3em}
+  .chapter[aria-current]{color:var(--green);font-weight:700}.chapter[aria-current]:before{content:"";display:inline-block;width:.42em;height:.42em;background:var(--green);margin-right:.45em;vertical-align:middle;border-radius:100%}
+  .pager{gap:.7em}.pagecount{font-size:clamp(12px,.95vw,17px);color:var(--muted);white-space:nowrap}.pagecount b{color:var(--ink)}
+  .arrow,.close{display:grid;place-items:center;width:2.05em;height:2.05em;min-width:32px;min-height:32px;border:1px solid var(--line);border-radius:50%;font-size:1em}
+  .arrow.next{color:var(--paper);background:var(--green);border-color:var(--green)}.arrow:hover:enabled{border-color:var(--green);box-shadow:0 0 0 2px var(--line)}
+  .split{align-items:stretch}.split>*{min-width:0}
+  .panel,.sheet{border:1px solid var(--line);padding:clamp(18px,2vw,40px);background:#fcfbf5}
+  .sheet{border-top:3px solid var(--green)}.panel.tinted{background:var(--faint);border-color:#b5c6b8}
+  .panel h3,.sheet h3{margin:.25em 0 .45em}
+  .rule-list{list-style:none;padding:0;margin:0}
+  .rule-list li,.facts>div{border-top:1px solid var(--line);padding:.65em 0;display:grid;grid-template-columns:minmax(5.3em,27%) 1fr;gap:1em}
+  .rule-list li:last-child,.facts>div:last-child{padding-bottom:0}
+  .rule-list b,.facts dt,.cell-title,.call strong,th{color:var(--green);font-weight:650}
+  .note,.source,.soft,.fine{color:var(--muted)}.note,.fine{font-size:.88em}.note{margin-top:.8em}
+  .quote{font-size:1.26em;line-height:1.6;font-weight:600;color:var(--green)}
+  .call{border-left:3px solid var(--orange);padding:.15em 0 .15em 1em;margin-top:1.25em}
+  .source{margin-top:1em}.source a{text-underline-offset:.22em}
+  .tabs{gap:.35em;flex-wrap:wrap;margin:.65em 0 1em}
+  .tabs button{border:1px solid var(--line);border-radius:3px;font-size:.85em;padding:.35em .9em}
+  .tabs button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+  .tabs button[aria-pressed=false]:hover{background:var(--faint)}
+  .specimen{padding:1em 1.15em;background:var(--faint);border-left:3px solid var(--green);line-height:1.72}
+  .specimen p+p{margin-top:.55em}
+  .grid3,.grid4{display:grid;gap:clamp(14px,2vw,40px)}
+  .grid3{grid-template-columns:repeat(3,1fr)}.grid4{grid-template-columns:repeat(4,1fr)}
+  .entry{border-top:2px solid var(--green);padding-top:.9em}.entry h3{margin:.25em 0 .4em}
+  .entry p+p{margin-top:.6em}
+  table{width:100%;border-collapse:collapse;text-align:left;font-size:.98em}
+  th,td{padding:.65em .85em;vertical-align:top;border-bottom:1px solid var(--line)}
+  thead th{border-top:2px solid var(--green);background:var(--faint);white-space:nowrap}
+  th:first-child,td:first-child{padding-left:.8em} tbody th{white-space:nowrap}
+  code{font-size:.9em;overflow-wrap:anywhere;color:var(--green)}
+  .codebox{background:#e6ede3;padding:.8em 1em;margin:.6em 0}
+  .codebox code{display:block;white-space:pre-wrap}
+  .big-stat{display:block;font:500 clamp(52px,5vw,100px)/1.1 var(--serif);color:var(--green);margin:.12em 0}
+  .big-stat.negative{color:var(--orange)}
+  .harness-map{display:grid;grid-template-columns:1fr 1.25fr 1fr;align-items:center;gap:1.2em;background:var(--faint);border-block:1px solid var(--line);padding:1.2em}
+  .harness-map>div{border:1px solid var(--line);padding:1em;background:var(--paper);text-align:center;position:relative}
+  .harness-map>div+div:before{content:"↔";position:absolute;left:-1.45em;top:calc(50% - .85em);color:var(--green)}
+  .harness-map .core{background:var(--green);color:white}.core h3{margin-bottom:.25em}
+  .flow{width:100%;display:block;background:var(--faint);border:1px solid var(--line);max-height:33vh;min-height:128px}
+  .flow text{font:17px var(--sans);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+  .flow .edge{fill:none;stroke:var(--green);stroke-width:2;marker-end:url(#end)}
+  .flow .node{fill:var(--paper);stroke:var(--green);stroke-width:1.6}
+  .flow .added{fill:var(--green)}.flow .light{fill:white}.flow .edge-label{font-size:15px;fill:var(--green)}
+  dialog{border:1px solid var(--green);background:var(--paper);color:var(--ink);width:min(880px,92vw);max-height:84vh;padding:clamp(20px,3vw,40px)}
+  dialog::backdrop{background:#15271fe0}
+  .toc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1em}.toc-head h2{font-size:1.65em}
+  .toc-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.1em 2em}
+  .toc-grid section{border-top:1px solid var(--line);padding-top:.55em}
+  .toc-grid h3{font:650 .92em var(--sans);color:var(--green);margin-bottom:.4em}
+  .toc-list{list-style:none;padding:0;margin:0}.toc-list button{font-size:max(14px,.82em);text-align:left;padding:.18em .35em;width:100%}
+  .toc-list button[aria-current]{background:var(--faint);font-weight:bold}
+  .toc-list .mono{font-size:.89em;color:var(--orange);margin-right:.75em}
+  .visually-hidden{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+  @media(min-width:721px) and (max-height:760px){main{padding-block:16px}.sheet,.panel{padding:1.15em}}
+  @media(min-width:721px) and (max-height:680px){.questions{margin-top:14px}.eyebrow{margin-bottom:.7em}.cover-art{max-width:54vh}.bar{height:48px}.foot{min-height:52px}}
+  @media(max-width:900px){.chapters{gap:.3em}.brand .soft{display:none}.pager{gap:.4em}}
+  @media(max-width:720px){
+    body{font-size:16px}.bar{height:55px}.brand{gap:.55em}.tools{gap:.7em}
+    main{display:block;padding:25px 20px 30px}.cover-grid,.split,.questions,.grid3,.grid4{grid-template-columns:1fr}
+    .cover-grid,.split,.grid3,.grid4{gap:1.1em}.cover-art{max-width:390px}.cover-intro{margin-top:.8em}.eyebrow{margin-bottom:.8em}
+    h1{font-size:clamp(53px,10vw,76px)}h2{font-size:32px}
+    .questions{margin-top:22px;gap:.65em}.foot{position:sticky;bottom:0;z-index:1;background:var(--paper);padding:8px 20px;min-height:50px}
+    .chapter:not([aria-current]){display:none}.chapter{font-size:14px}
+    .harness-map{grid-template-columns:1fr;gap:1.25em;padding:.8em}.harness-map>div{padding:.5em}
+    .harness-map>div+div:before{content:"↕";left:49%;top:-1.5em;color:var(--green)}
+    .toc-grid{grid-template-columns:1fr}.table-wrap,.flow-wrap{overflow-x:auto}.table-wrap table{min-width:520px}.flow{min-width:670px}
+    .rule-list li,.facts>div{grid-template-columns:5em 1fr;gap:.6em}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+</svg>
+<div id="deck">
+<header class="bar">
+  <div class="brand"><span class="mark" aria-hidden="true"></span><span>Agent 使用</span><span class="soft">内部实践分享</span></div>
+  <div class="tools"><button id="contents" class="contents-button" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>目录</button>
+  <button id="full" class="fullscreen"><svg class="icon" aria-hidden="true"><use href="#i-full"/></svg><span>全屏</span></button></div>
+</header>
+<main id="pages">
+  <section class="slide" data-chapter="0" data-title="Agent 使用：从入门到进阶">
+    <div class="cover-grid">
+      <div><p class="eyebrow">办公实践讲座　/　约 45 分钟</p>
+        <h1>Agent 使用<span class="title-cn">从入门到进阶</span></h1>
+        <p class="cover-intro">从一份项目周报、一张交接清单和一幅工单流程图，看我们怎样把工作交给 Agent。</p>
+      </div>
+      <figure class="cover-art">
+        <svg id="layers" viewBox="0 -21 540 353" role="img" aria-label="三层展开图。Prompt 交代任务，Context 提供依据，Harness 支持执行。"></svg>
+        <figcaption class="art-caption"><span class="fig-no">Fig. 1</span>一次工作委托中，可以调整的三个层次</figcaption>
+      </figure>
+    </div>
+    <div class="questions"><div><span class="number">Q1</span><p>我会用网页 AI，Harness 能额外给我什么？</p></div>
+    <div><span class="number">Q2</span><p>把工作交给 Agent，我的哪些做法会影响交付？</p></div></div>
+  </section>
+  <section class="slide" data-chapter="0" data-title="桌面 Harness 给了我什么？" hidden>
+    <h2>桌面 Harness 给了我什么？</h2>
+    <p class="lead">在网页里，你可能已经让 AI 读过附件、调用过工具。换到桌面，可以把它接到自己的项目目录，给它配上这项工作需要的方法、工具和权限。</p>
+    <div class="harness-map" aria-label="项目文件、Agent 和可用工具通过 Harness 配合">
+      <div><h3>工作目录</h3><p>周报原文 · 团队模板<br>上次修改的交付件</p></div>
+      <div class="core"><h3>Agent</h3><p>模型结合会话和 Skill<br>决定下一步读什么、做什么</p></div>
+      <div><h3>工具与权限</h3><p>读取文件 · 编辑源稿<br>运行工具 · 等待批准</p></div>
+    </div>
+    <p class="call"><strong>第一次打开 DSH 或 Codex</strong>　找到当前目录，发出“列出本周周报”的指令，再看执行记录里读了哪里。接下来做简报时，就能沿着同一份材料继续改。</p>
+  </section>
+  <section class="slide" data-chapter="1" data-title="负责人拿到周报，要做什么决定？" hidden>
+    <h2>负责人拿到周报，要做什么决定？</h2>
+    <p class="lead">“帮我总结一下”省去了一个关键信息：读者周一开会时，要决定是否调整周三试点。</p>
+    <div class="split">
+      <article class="sheet"><span class="stamp">示例材料　/　项目周报节选</span><h3>试点准备进度</h3>
+        <dl class="facts"><div><dt>联调进展</dt><dd>12 个接口已通过 10 个，另 2 个等待客户开通权限。</dd></div>
+        <div><dt>试点风险</dt><dd>若周二中午仍未开通，周三试点需顺延。</dd></div>
+        <div><dt>待办事项</dt><dd>实施组周一下班前提交账号清单。客户侧审批人尚未确认。</dd></div></dl>
+      </article>
+      <div class="panel tinted"><span class="stamp">可复用的委托模板</span><h3>把读者的决定写进去</h3>
+        <ol class="rule-list"><li><b>目的</b><span>给谁看？看完要判断什么？</span></li><li><b>依据</b><span>用哪份材料？哪些事实还未知？</span></li><li><b>交付</b><span>用什么格式？先呈现哪条信息？</span></li><li><b>验收</b><span>哪些数字、条件和责任人必须对得上？</span></li></ol>
+      </div>
+    </div>
+  </section>
+  <section class="slide" data-chapter="1" data-title="同一份周报，三种交代方式" hidden>
+    <h2>同一份周报，三种交代方式</h2>
+    <p class="lead">两个模型各做三次。固定周报、工具和验收清单，每一格开一个新会话。</p>
+    <div class="split">
+      <div class="sheet"><span class="stamp">委托原文　/　切换条件</span>
+        <div class="tabs" role="group" aria-label="选择交代方式" data-switch="prompt"><button data-choice="a" aria-pressed="true">A 一句话</button><button data-choice="b" aria-pressed="false">B 结构化</button><button data-choice="c" aria-pressed="false">C 加 Skill</button></div>
+        <div data-example="prompt" data-case="a"><p class="quote">“把这份周报整理成给项目负责人的进度简报。”</p></div>
+        <div data-example="prompt" data-case="b" hidden><p>给项目负责人写一页会前简报，供他判断周三能否试点。按风险、进展、待办排列。保留数字、触发条件和期限；责任人缺失处标“待确认”。每条可追溯到周报。</p></div>
+        <div data-example="prompt" data-case="c" hidden><p class="quote">“用进度简报 Skill 整理这份周报，供负责人判断周三能否试点。”</p><p class="note">Skill 正文规定一页篇幅、三段顺序、数字与条件的核对方法，以及缺失字段的写法。</p></div>
+      </div>
+      <div><table><thead><tr><th>独立会话</th><th>模型一</th><th>模型二</th></tr></thead><tbody><tr><th>A 一句话</th><td>A1</td><td>A2</td></tr><tr><th>B 结构化</th><td>B1</td><td>B2</td></tr><tr><th>C 加 Skill</th><td>C1</td><td>C2</td></tr></tbody></table><p class="note">A1–C2 为试跑编号。比较 B 和 C 前，先对齐工作要求、示例与附件，再确认 C 确实读了 Skill。</p></div>
+    </div>
+  </section>
+  <section class="slide" data-chapter="1" data-title="读两段简报，哪一段足以支持决定？" hidden>
+    <h2>读两段简报，哪一段足以支持决定？</h2>
+    <p class="lead">先圈出原文里的数字、条件和未知项，再看输出有没有改变它们的含义。</p>
+    <div class="split">
+      <div class="sheet"><span class="stamp">教学示例　/　片段甲</span><h3>“预计周三可试点”</h3><p>联调基本完成，实施组将推动客户开通剩余权限，预计周三可按期试点。</p>
+        <p class="call">“预计按期”略过了周二中午这个截止点，也掩盖了审批人仍待确认的风险。</p></div>
+      <div class="sheet"><span class="stamp">教学示例　/　片段乙</span><h3>“周二中午复核权限”</h3><p>若周二中午仍未开通权限，周三试点需顺延。12 个接口已通过 10 个。实施组周一下班前提交账号清单，客户侧审批人待确认。</p>
+        <p class="call">负责人能据此安排周二复核，并在会上一并追问审批人。</p></div>
+    </div>
+    <p class="source">两段均为手写示例。六组实测时，逐项记录遗漏、原文位置和人工修订耗时。</p>
+  </section>
+  <section class="slide" data-chapter="1" data-title="一段简报要返工，改哪一句？" hidden>
+    <h2>一段简报要返工，改哪一句？</h2>
+    <p class="lead">同样是“写得不对”，先分清要求是什么时候出现的。</p>
+    <div class="grid3">
+      <div class="entry"><span class="stamp">对照一　/　角色</span><h3>只替换角色</h3><p>分别用“你是项目经理”和“你是交付负责人”起笔，其余文字一致。</p><p class="fine">并排圈出风险排序、措辞和建议有变化的地方。再看发生变化的判断有无原文依据。</p></div>
+      <div class="entry"><span class="stamp">对照二　/　已有要求</span><h3>改原始委托</h3><p>如果交付前就知道缺失的审批人应标“待确认”，把这条写回原 Prompt，从头再跑一次。</p><p class="fine">另开一份相同历史的会话追加这条要求。两份结果都核对审批人和原有期限。</p></div>
+      <div class="entry"><span class="stamp">中途变化　/　局部编辑</span><h3>在当前会话追加</h3><p>如果刚收到“客户已指定审批人”的新消息，补上信息来源，请 Agent 只更新对应的待办。</p><p class="fine">回看改动处，并核对未受影响的试点条件。</p></div>
+    </div>
+    <p class="call">下周做另一份简报时，还要重新提醒它“缺失就标待确认”吗？</p>
+  </section>
+  <section class="slide" data-chapter="2" data-title="把反复提醒的做法写进 Skill" hidden>
+    <h2>把反复提醒的做法写进 Skill</h2><p class="lead">换到实施交接，同一条“缺失项待确认”仍然有用。这次还要约定 Agent 什么时候提问。</p>
+    <div class="split"><div class="sheet"><span class="stamp">文件节选　/　SKILL.md</span>
+      <div class="codebox"><code>---<br>name: handoff-checklist<br>description: 将实施交接记录整理为待办清单。<br>---</code></div>
+      <p>逐项提取责任人和期限。缺失项集中问一轮，等用户回答。仍未知的字段标“待确认”，再交付清单。</p>
+    </div><div><h3>一句短指令怎样起作用？</h3><ol class="rule-list">
+      <li><b>发现</b><span>名称和适用场景帮助 Agent 找到交接方法。</span></li><li><b>读取</b><span>选中后读取正文，必要时再打开字段规范与样例。</span></li>
+      <li><b>落实</b><span>检查它是否先问了缺失信息，交回的清单是否逐项列出了责任人和期限。</span></li></ol>
+    </div></div>
+    <p class="call"><strong>Context</strong> 是模型做当前这一步时能用到的信息，包括任务指令、对话、已读文件和工具返回的结果。</p>
+  </section>
+  <section class="slide" data-chapter="2" data-title="让 Agent 回顾一次返工" hidden>
+    <h2>让 Agent 回顾一次返工</h2><p class="lead">把修改前后的两版 Prompt 和两版简报一起给它，请它起草下次还能用的做法。</p>
+    <blockquote class="specimen quote">“我补了哪些要求？哪些只适用于这一次？把下次做同类任务还用得上的做法写成一份 Skill。”</blockquote>
+    <div class="split" style="margin-top:1.15em">
+      <div class="entry"><span class="stamp">可以留下</span><h3>缺字段时，先问再标记</h3><p>“找出缺失的责任人，集中问一轮，未知项保留为待确认。”这条在下一次交接也能检查。</p></div>
+      <div class="entry"><span class="stamp">只随本次材料保存</span><h3>周二中午这个时间点</h3><p>这是本周试点的触发条件。把它写成通用期限，会让下一份交接清单凭空多出一个承诺。</p></div>
+    </div>
+  </section>
+  <section class="slide" data-chapter="2" data-title="怎样知道 Skill 真的帮了忙？" hidden>
+    <h2>怎样知道 Skill 真的帮了忙？</h2><p class="lead">换一份交接记录，用同一模型开两个新会话。短指令都是“根据这份记录生成交接待办”，B 组另行点名调用交接 Skill。</p>
+    <div class="specimen"><strong>示例记录</strong>　实施组周五前发安装包。客户侧安排验收账号，交接会上没有定负责人，也没有定开通日期。</div>
+    <div class="table-wrap" style="margin-top:1em"><table><thead><tr><th>观察位置</th><th>A · 仅交接记录</th><th>B · 另加交接 Skill</th></tr></thead>
+    <tbody><tr><th>在 Pi 查看本轮记录</th><td>核对输入文件与工具返回。</td><td>查找读取 SKILL.md 的记录，指出它读到的具体规则。</td></tr><tr><th>在交接清单验收</th><td colspan="2">两组用同一清单核对：是否集中提问？若统一回答“暂未确定”，验收账号的责任人和期限是否都标为“待确认”？</td></tr></tbody></table></div>
+    <p class="call">读取记录回答“它看过什么”。交付件里的两个缺失字段回答“它用上了吗”。</p>
+  </section>
+  <section class="slide" data-chapter="2" data-title="Skill 越多，效果越好吗？" hidden>
+    <h2>Skill 越多，效果越好吗？</h2><p class="lead">SkillsBench 在 84 项任务、7 种 Agent 与模型组合上评估 Skill，以任务通过率衡量效果。</p>
+    <div class="split"><div class="entry"><span class="stamp">整体结果　/　人工筛选的 Skill</span>
+      <strong class="big-stat">+16.2</strong><h3>个百分点</h3><p>与各自无 Skill 的基线相比，人工筛选的 Skill 平均提高了通过率。84 项任务中仍有 16 项下降。</p></div>
+      <div class="entry"><span class="stamp">复杂度分组　/　覆盖面广的 Skill</span><strong class="big-stat negative">−2.9</strong><h3>个百分点</h3><p>在论文按复杂度划分的 comprehensive 子组中，通过率相对该组基线下降。这个数字来自上述研究的子组分析。</p></div></div>
+    <p class="call">另一项网页开发研究加入等长的无关 Skill，部分模型也出现下降。给交接任务加一份规范前，可以先说清它应该改善哪个字段。</p>
+    <p class="source">研究出处　<a href="https://arxiv.org/html/2602.12670v1#S4.SS2" target="_blank" rel="noreferrer">SkillsBench，§4、表 6 ↗</a>　·　<a href="https://arxiv.org/html/2608.23067v1#S4" target="_blank" rel="noreferrer">Signal or Noise?，§4 ↗</a></p>
+  </section>
+  <section class="slide" data-chapter="2" data-title="有些配合方式，适合由人点名" hidden>
+    <h2>有些配合方式，适合由人点名</h2><p class="lead">有时只想快速读一份交接记录，有时才需要逐项追问。可以把启动这种工作方式的决定留给使用者。</p>
+    <div class="split"><div class="sheet"><span class="stamp">Pi　/　显式调用</span><h3>需要先问一轮时再启动</h3>
+      <p>在交接 Skill 文件顶部的配置区加入</p><div class="codebox"><code>disable-model-invocation: true</code></div><p>Pi 会把它留给手动调用。要做完整交接时，输入 <code>/skill:handoff-checklist</code>。</p></div>
+      <div class="sheet"><span class="stamp">公开示例　/　grilling</span><h3>把提问的节奏写清楚</h3><p>先问当前条件下可以决定的问题，给出建议，然后等人回答。收到回复，再问依赖这些决定的下一组问题。</p><p class="note">团队规范和长案例可以单独放在参考文件里。Skill 正文先说清楚双方如何配合。</p></div></div>
+    <p class="source">原始文档　<a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md" target="_blank" rel="noreferrer">Pi Skills ↗</a>　·　<a href="https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md" target="_blank" rel="noreferrer">grilling / SKILL.md ↗</a></p>
+  </section>
+  <section class="slide" data-chapter="3" data-title="下周还要改图，这次该交什么？" hidden>
+    <h2>下周还要改图，这次该交什么？</h2><p class="lead">工单流程要交给下一位同事维护。请 Agent 同时交付预览图和可以继续编辑的源文件。</p>
+    <div class="specimen"><strong>流程原文</strong>　收到工单后，先检查资料是否齐全。资料齐全就安排处理，处理完关闭工单。资料不全就退回补充，补完再检查。</div>
+    <div class="split" style="margin-top:1em"><div class="entry"><span class="stamp">方案 A</span><h3>Draw.io</h3><p>打开交回的 <code>.drawio</code> 文件。沿“资料不全”走一圈，再点选“补充资料”和返回线，检查能否分别修改。</p></div>
+      <div class="entry"><span class="stamp">方案 B</span><h3>Excalidraw</h3><p>用同一段原文生成 <code>.excalidraw</code> 文件。在对应编辑器里做同样的检查，记下绕线、错接和手工修订用时。</p></div></div>
+    <p class="call">演示 Codex 与 DSH 时，各指一次工作目录、工具执行记录和落盘文件。沿着一份图，观众就知道该去哪里找证据。</p>
+  </section>
+  <section class="slide" data-chapter="3" data-title="现场改一处，再走两条路径" hidden>
+    <h2>现场改一处，再走两条路径</h2><p class="lead">把要求指到具体连线：“在处理完和关闭工单之间，加一步通知提交人。”</p>
+    <div class="tabs" role="group" aria-label="选择工单流程版本" data-switch="drawing"><button data-choice="before" aria-pressed="true">修改前</button><button data-choice="after" aria-pressed="false">加入通知步骤</button><span class="note" style="margin:0 0 0 .65em">流程教学示意</span></div>
+    <div class="flow-wrap"><svg class="flow" viewBox="0 0 1040 218" role="img" aria-labelledby="flow-title"><title id="flow-title">修改前的工单流程，资料不全时补充后重新检查</title>
+      <defs><marker id="end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#20594b"/></marker></defs>
+      <g><rect class="node" x="30" y="51" width="143" height="52" rx="24"/><text x="101" y="77">收到工单</text><path class="edge" d="M173 77H241"/>
+        <path class="node" d="M245 77l91-52 91 52-91 52z"/><text x="336" y="77">资料齐全？</text>
+        <path class="edge" d="M427 77h65"/><text class="edge-label" x="458" y="60">是</text><rect class="node" x="496" y="51" width="130" height="52"/><text x="561" y="77">处理工单</text>
+        <path class="edge" d="M336 129v42h-71"/><text class="edge-label" x="354" y="150">否</text><rect class="node" x="100" y="146" width="160" height="50"/><text x="180" y="171">退回补充资料</text>
+        <path class="edge" d="M180 146v-23h76l30-19"/><rect class="node" x="865" y="51" width="143" height="52" rx="24"/><text x="937" y="77">关闭工单</text></g>
+      <g data-example="drawing" data-case="before"><path class="edge" d="M626 77h235"/></g>
+      <g data-example="drawing" data-case="after" hidden><path class="edge" d="M626 77h46"/><path class="edge" d="M815 77h46"/><rect class="node added" x="676" y="51" width="139" height="52"/><text class="light" x="746" y="77">通知提交人</text></g>
+    </svg></div>
+    <div class="split" style="margin-top:1em"><div><b class="cell-title">沿主线走</b><p>从“处理工单”出发，是否经过通知才到达关闭？</p></div><div><b class="cell-title">绕回路走</b><p>退回补充后，能否重新进入“资料齐全？”这个判断？</p></div></div>
+  </section>
+  <section class="slide" data-chapter="3" data-title="打开源文件，确认它改到了哪里" hidden>
+    <h2>打开源文件，确认它改到了哪里</h2><p class="lead">在 Codex 或 DSH 中，把“改这条线”对应到工作目录里的一份具体文件。</p>
+    <ol class="rule-list"><li><b>定位</b><span>先预览图，在支持批注的界面点选那段连线；也可以在会话中写明起点和终点。</span></li>
+      <li><b>看执行记录</b><span>找到读取和写入的文件名。若请求超出沙箱允许的目录，核对目标路径和操作，再决定是否批准。</span></li>
+      <li><b>重开验收</b><span>从目录中重新打开改后的源文件，选中新增节点，核对两端连线，再走一遍补资料回路。</span></li>
+      <li><b>选工具</b><span>给两个方案发同样的修改指令，比较完成时间、还需手修的地方和接手同事能否继续编辑。</span></li></ol>
+    <p class="call">执行记录能指出写了哪个文件。打开那份文件，才能判断这项工作是否完成。</p>
+  </section>
+  <section class="slide" data-chapter="4" data-title="在 Mapie 换模型时，拿同一个难点比" hidden>
+    <h2>在 Mapie 换模型时，拿同一个难点比</h2><p class="lead">用刚才那份周报做一个便宜、可重复的选择题：哪一个模型更能保住风险的触发条件？</p>
+    <div class="grid3"><div class="entry"><span class="stamp">样本</span><h3>固定输入</h3><p>准备同一份脱敏周报和同一条指令。两个模型各开新会话，工具与附加材料保持一致。</p></div>
+    <div class="entry"><span class="stamp">观察</span><h3>记下版本与返工</h3><p>抄下 Mapie 里实际选用的模型版本。核对 10/12、周二中午和审批人三处，记下修订用时。</p></div>
+    <div class="entry"><span class="stamp">选择</span><h3>按工作条件取舍</h3><p>内部草稿重视速度；给负责人做决策的简报，更重视条件完整和事实可追溯。用本次记录解释选择。</p></div></div>
+  </section>
+  <section class="slide" data-chapter="4" data-title="脱敏之后，业务关系还在吗？" hidden>
+    <h2>脱敏之后，业务关系还在吗？</h2><p class="lead">先按团队规定选择可处理该材料的环境，再替换与任务无关的标识。保留会影响判断的依赖关系。</p>
+    <div class="split"><div class="sheet"><span class="stamp">虚构材料　/　原句</span><h3>“谁等谁”决定了风险</h3><p>云川项目的陈岚周一提交账号清单。明川公司的周宇审批权限；权限未开通，实施就无法联调。</p></div>
+    <div class="panel tinted"><span class="stamp">可供练习的版本</span><h3>保留角色、顺序与依赖</h3><p>项目 A 的实施负责人周一提交账号清单。客户侧审批人负责开通权限；权限未开通，实施就无法联调。</p></div></div>
+    <p class="call">核对替换后的材料：同一个人是否始终使用同一称呼？谁负责提交、谁有权审批、哪一步在等待，能否还原？</p>
+  </section>
+  <section class="slide" data-chapter="4" data-title="把验收标准写在开工前" hidden>
+    <h2>把验收标准写在开工前</h2><p class="lead">“写好一点”很难复核。用同事拿到交付物后会做的动作，写出能打勾的检查项。</p>
+    <div class="table-wrap"><table><thead><tr><th>维度</th><th>可执行的检查</th><th>留下来的材料</th></tr></thead><tbody>
+      <tr><th>事实</th><td>回到周报，核对 12 个接口中通过了 10 个。</td><td>数字对应的原文片段</td></tr>
+      <tr><th>完整</th><td>逐行检查交接待办的责任人、截止时间与未知项。</td><td>交接字段模板</td></tr>
+      <tr><th>逻辑</th><td>顺着“退回补充”走，能否再次判断资料是否齐全？</td><td>一条正确路径和一次错接案例</td></tr>
+      <tr><th>格式</th><td>用接手同事的编辑器打开源图，选中节点并改名。</td><td>交付文件格式与打开方式</td></tr></tbody></table></div>
+    <p class="call">规则旁边留一个适用条件。比如“客户侧负责人未知时可标待确认”，并注明哪些正式交接必须补齐后才能签收。</p>
+  </section>
+  <section class="slide" data-chapter="5" data-title="下一次，把哪项工作交给 Agent？" hidden>
+    <h2>下一次，把哪项工作交给 Agent？</h2><p class="lead">选一项你这周就要做、手头有原始材料、拿到结果能亲自验收的工作。</p>
+    <div class="grid4"><div class="entry"><span class="stamp">委托</span><h3>把事情说清楚</h3><p>做周报简报时，写明读者拿它决定什么，哪些条件必须保留。</p></div>
+      <div class="entry"><span class="stamp">材料</span><h3>把信息给正确</h3><p>做交接清单时，给它字段规范，让它在缺信息时先问你。</p></div>
+      <div class="entry"><span class="stamp">执行</span><h3>让 Agent 真正执行</h3><p>画流程图时，指定源文件格式，找到实际写入的那份文件。</p></div>
+      <div class="entry"><span class="stamp">验收</span><h3>最后检查交付</h3><p>核对那个会改变决定的数字、缺失字段，或那条最容易接错的线。</p></div></div>
+    <blockquote class="specimen quote" style="margin-top:1.2em">带进答疑：你准备交给它什么？拿回来后，你会先检查哪一处？</blockquote>
+  </section>
+</main>
+<footer class="foot"><div class="progress" id="progress"></div><nav id="chapters" class="chapters" aria-label="演讲章节"></nav>
+  <div class="pager"><span id="count" class="pagecount"></span><button class="arrow" id="prev" aria-label="上一页" title="上一页（←）"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button><button class="arrow next" id="next" aria-label="下一页" title="下一页（→）"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></div>
+</footer></div>
+<dialog id="toc" aria-labelledby="toc-title"><div class="toc-head"><h2 id="toc-title">演讲目录</h2><button class="close" id="close-toc" aria-label="关闭目录">×</button></div><div class="toc-grid" id="toc-grid"></div></dialog>
+<span id="announcement" role="status" class="visually-hidden"></span>
+<script>
+  const chapterInfo = [
+    {short:"导览", name:"开场与 Harness 导览", minutes:3},
+    {short:"Prompt", name:"Prompt Engineering", minutes:12},
+    {short:"Context", name:"Context Engineering", minutes:12},
+    {short:"Harness", name:"Harness Engineering", minutes:9},
+    {short:"实用技巧", name:"一些实用技巧", minutes:7},
+    {short:"总结", name:"总结与答疑衔接", minutes:3}
+  ];
+  const slides = Array.from(document.querySelectorAll(".slide"));
+  const byId = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, "0");
+  const toc = byId("toc");
+  let current = 0;
+
+  // Project a sampled surface onto the page. Each surface stands for one layer of the task.
+  function drawLayers() {
+    const svg = byId("layers");
+    function element(tag, attrs, parent=svg) {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+      parent.append(node);
+      return node;
+    }
+    function label(x,y,content,style) {
+      element("text",{x,y,...style}).textContent=content;
+    }
+    function project(u,v,base,amplitude) {
+      const wave = Math.sin(2.25*u+1.5*v+.3) + .5*Math.sin(2.6*v-1.8*u);
+      return [204+108*u+71*v,base-31*u+43*v-amplitude*wave];
+    }
+    const guide={stroke:"#9aa99d","stroke-width":.8,"stroke-dasharray":"3 5",fill:"none"};
+    for(const [u,v] of [[-1,-1],[-1,1],[1,-1],[1,1]]) {
+      const [x,y]=project(u,v,83,17);
+      const [,bottom]=project(u,v,243,4);
+      element("path",{d:"M"+x+" "+(y-7)+"V"+(bottom+9),...guide});
+    }
+    const layers=[
+      {base:236,amp:3,fill:"#dee7dc",ink:"#4c7262",name:"Harness",caption:"工具与执行"},
+      {base:166,amp:10,fill:"#eaf0e5",ink:"#567e69",name:"Context",caption:"资料与方法"},
+      {base:88,amp:23,fill:"#f1f4e8",ink:"#28624e",name:"Prompt",caption:"任务表达"}
+    ];
+    for(const layer of layers) {
+      const point=(u,v)=>project(u,v,layer.base,layer.amp).map(n=>n.toFixed(2)).join(",");
+      function curve(start,end) {
+        return Array.from({length:45},(_,i)=>{
+          const t=i/44;
+          return point(start[0]+t*(end[0]-start[0]),start[1]+t*(end[1]-start[1]));
+        });
+      }
+      const corners=[[-1,-1],[1,-1],[1,1],[-1,1]];
+      const outline=corners.flatMap((c,i)=>curve(c,corners[(i+1)%4]));
+      element("polygon",{points:outline.join(" "),fill:layer.fill,stroke:layer.ink,"stroke-width":1.45});
+      const mesh=element("g",{fill:"none",stroke:layer.ink,"stroke-width":.66,opacity:.85});
+      for(let i=1;i<22;i++) {
+        const t=-1+2*i/22;
+        element("polyline",{points:curve([t,-1],[t,1]).join(" ")},mesh);
+        element("polyline",{points:curve([-1,t],[1,t]).join(" ")},mesh);
+      }
+      const [x,y]=project(.85,.85,layer.base,layer.amp);
+      const textY=layer.base-6;
+      element("path",{d:"M"+x+" "+y+"H389L400 "+textY+"h11",stroke:"#8b9789","stroke-width":1,fill:"none"});
+      element("circle",{cx:x,cy:y,r:3.1,fill:"#a24a2f"});
+      label(419,textY+3,layer.name,{"font-family":"Georgia,serif","font-size":20,fill:"#20594b"});
+      label(419,textY+25,layer.caption,{"font-size":13,fill:"#58665b","letter-spacing":1});
+    }
+  }
+
+  for(const [i,slide] of slides.entries()) {
+    slide.tabIndex=-1;
+    slide.setAttribute("aria-label","第 "+(i+1)+" 页，"+slide.dataset.title);
+    if(i>0){
+      const heading=document.createElement("p");
+      heading.className="sect-head";
+      const chapter=chapterInfo[Number(slide.dataset.chapter)];
+      heading.textContent=chapter.name+"　/　本节 "+chapter.minutes+" 分钟";
+      slide.prepend(heading);
+    }
+  }
+
+  function pageButton(label,index,className) {
+    const button=document.createElement("button");
+    button.className=className;
+    button.textContent=label;
+    button.dataset.page=index;
+    button.addEventListener("click",()=>{
+      if(toc.open) toc.close();
+      go(index);
+    });
+    return button;
+  }
+  chapterInfo.forEach((chapter,i)=>{
+    const indices=slides.flatMap((slide,j)=>Number(slide.dataset.chapter)===i?[j]:[]);
+    const section=document.createElement("section");
+    const heading=document.createElement("h3");
+    heading.textContent=chapter.name+" · "+chapter.minutes+" 分钟";
+    section.append(heading);
+    const list=document.createElement("ol");
+    list.className="toc-list";
+    for(const j of indices) {
+      const item=document.createElement("li");
+      const button=pageButton(slides[j].dataset.title,j,"toc-page");
+      const number=document.createElement("span");
+      number.className="mono";
+      number.textContent=pad(j+1);
+      button.prepend(number);
+      item.append(button);
+      list.append(item);
+    }
+    section.append(list);
+    byId("toc-grid").append(section);
+    const button=pageButton(chapter.short,indices[0],"chapter");
+    button.setAttribute("aria-label","跳到"+chapter.name);
+    byId("chapters").append(button);
+  });
+
+  function render(index,focus=false) {
+    current=index;
+    slides.forEach((slide,i)=>{slide.hidden=i!==index});
+    const active=slides[index];
+    document.querySelectorAll(".chapter,.toc-page").forEach(button=>{
+      const j=Number(button.dataset.page);
+      const match=button.classList.contains("chapter") ? slides[j].dataset.chapter===active.dataset.chapter : j===index;
+      if(match) button.setAttribute("aria-current","true");
+      else button.removeAttribute("aria-current");
+    });
+    byId("prev").disabled=index===0;
+    byId("next").disabled=index===slides.length-1;
+    byId("count").innerHTML="<b>"+pad(index+1)+"</b> / "+pad(slides.length);
+    byId("progress").style.width=(index+1)/slides.length*100+"%";
+    byId("announcement").textContent=active.getAttribute("aria-label");
+    document.title=active.dataset.title+" · Agent 使用";
+    if(focus) active.focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+  function go(index) {
+    if(index<0 || index>=slides.length) return;
+    if(index!==current) history.pushState(null,"","#p"+(index+1));
+    render(index,true);
+  }
+  function pageFromHash() {
+    const match=/^#p(\d+)$/.exec(location.hash);
+    return match ? Math.max(0,Math.min(slides.length-1,Number(match[1])-1)) : 0;
+  }
+  window.addEventListener("hashchange",()=>render(pageFromHash()));
+  byId("prev").addEventListener("click",()=>go(current-1));
+  byId("next").addEventListener("click",()=>go(current+1));
+  byId("contents").addEventListener("click",()=>{
+    toc.showModal();
+    toc.querySelector('[aria-current="true"]').focus();
+  });
+  byId("close-toc").addEventListener("click",()=>toc.close());
+  toc.addEventListener("click",event=>{
+    const r=toc.getBoundingClientRect();
+    if(event.target===toc && (event.clientX<r.left || event.clientX>r.right || event.clientY<r.top || event.clientY>r.bottom)) toc.close();
+  });
+  byId("full").hidden=!document.fullscreenEnabled;
+  byId("full").addEventListener("click",async()=>{
+    try{
+      if(document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    }catch{byId("announcement").textContent="当前浏览器未允许全屏，可用浏览器菜单进入全屏。"}
+  });
+  document.addEventListener("fullscreenchange",()=>{
+    byId("full").querySelector("span").textContent=document.fullscreenElement?"退出全屏":"全屏";
+  });
+  document.addEventListener("keydown",event=>{
+    if(event.altKey || event.ctrlKey || event.metaKey || toc.open || event.target.isContentEditable) return;
+    const target=event.target;
+    if(target.matches("input,textarea,select") || (event.key===" " && target.closest("button,a"))) return;
+    const keys={ArrowRight:current+1,PageDown:current+1," ":current+1,ArrowLeft:current-1,PageUp:current-1,Home:0,End:slides.length-1};
+    if(Object.hasOwn(keys,event.key)){event.preventDefault();go(keys[event.key]);}
+  });
+  for(const group of document.querySelectorAll("[data-switch]")){
+    group.addEventListener("click",event=>{
+      const button=event.target.closest("[data-choice]");
+      if(!button) return;
+      const choice=button.dataset.choice;
+      group.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
+      document.querySelectorAll('[data-example="'+group.dataset.switch+'"]').forEach(el=>{
+        el.toggleAttribute("hidden",el.dataset.case!==choice);
+      });
+      if(group.dataset.switch==="drawing") byId("flow-title").textContent=choice==="after"?"修改后的工单流程，处理后通知提交人，再关闭工单；资料不全时补充后重新检查":"修改前的工单流程，资料不全时补充后重新检查";
+    });
+  }
+  drawLayers();
+  render(pageFromHash());
+</script>
+</body></html>
