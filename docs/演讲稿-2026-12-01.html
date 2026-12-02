@@ -1,0 +1,3679 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Agent 使用：从入门到进阶——面向内部同事的中文实践分享">
+  <title>Agent 使用：从入门到进阶</title>
+  <style>
+    :root {
+      --paper: #f3efe6;
+      --paper-deep: #e7dfd1;
+      --paper-light: #fbf8f1;
+      --ink: #171614;
+      --ink-soft: #4e4a43;
+      --ink-faint: #756f64;
+      --accent: #ed5a35;
+      --accent-dark: #c53c20;
+      --acid: #d9ef72;
+      --line: rgba(23, 22, 20, .17);
+      --line-strong: rgba(23, 22, 20, .34);
+      --white: #fffdf8;
+      --display: "Segoe UI Variable Display", "Noto Serif SC", "Microsoft YaHei UI", sans-serif;
+      --sans: "Noto Sans SC", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+      --mono: "Monaspace Neon", "Cascadia Code", Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      background: #100f0d;
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      overflow: hidden;
+    }
+
+    button {
+      color: inherit;
+      font: inherit;
+    }
+
+    .deck {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(237, 90, 53, .09), transparent 30%),
+        radial-gradient(circle at 84% 88%, rgba(217, 239, 114, .045), transparent 28%),
+        #100f0d;
+    }
+
+    .stage {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--paper);
+      box-shadow: 0 40px 120px rgba(0, 0, 0, .55);
+      transform: translate(-50%, -50%);
+      transform-origin: center center;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      padding: 64px 96px 66px;
+      color: var(--ink);
+      background: var(--paper);
+      opacity: 0;
+      visibility: hidden;
+      transform: translate3d(34px, 0, 0);
+      transition:
+        opacity .45s ease,
+        transform .65s cubic-bezier(.22, .8, .26, 1),
+        visibility .65s;
+    }
+
+    .slide.is-active {
+      z-index: 2;
+      opacity: 1;
+      visibility: visible;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .slide.is-past {
+      transform: translate3d(-34px, 0, 0);
+    }
+
+    .slide::before,
+    .slide::after {
+      position: absolute;
+      z-index: 20;
+      width: 18px;
+      height: 18px;
+      content: "";
+      pointer-events: none;
+      opacity: .4;
+    }
+
+    .slide::before {
+      top: 28px;
+      right: 28px;
+      border-top: 1px solid currentColor;
+      border-right: 1px solid currentColor;
+    }
+
+    .slide::after {
+      bottom: 28px;
+      left: 28px;
+      border-bottom: 1px solid currentColor;
+      border-left: 1px solid currentColor;
+    }
+
+    .slide--dark {
+      color: var(--white);
+      background: #191815;
+    }
+
+    .slide--accent {
+      color: var(--ink);
+      background: var(--accent);
+    }
+
+    .slide-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      min-height: 30px;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 13px;
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .kicker::before {
+      width: 10px;
+      height: 10px;
+      content: "";
+      background: var(--accent);
+      flex: 0 0 auto;
+    }
+
+    .slide--dark .kicker::before,
+    .slide--accent .kicker::before {
+      background: currentColor;
+    }
+
+    .slide-section {
+      font-family: var(--mono);
+      font-size: 14px;
+      line-height: 1.3;
+      letter-spacing: .08em;
+      opacity: .58;
+    }
+
+    .page-counter {
+      position: absolute;
+      right: 36px;
+      bottom: 31px;
+      z-index: 30;
+      display: none;
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      opacity: .55;
+    }
+
+    .display {
+      margin: 0;
+      font-family: var(--display);
+      font-weight: 900;
+      letter-spacing: -.045em;
+    }
+
+    .display em {
+      color: var(--accent);
+      font-style: normal;
+    }
+
+    .body-copy {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 25px;
+      line-height: 1.72;
+    }
+
+    .slide--dark .body-copy {
+      color: rgba(255, 253, 248, .82);
+    }
+
+    .mono-label {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .slide.is-active [data-reveal] {
+      animation: reveal .72s cubic-bezier(.2, .78, .22, 1) both;
+    }
+
+    .slide.is-active [data-delay="1"] {
+      animation-delay: .08s;
+    }
+
+    .slide.is-active [data-delay="2"] {
+      animation-delay: .16s;
+    }
+
+    .slide.is-active [data-delay="3"] {
+      animation-delay: .24s;
+    }
+
+    .slide.is-active [data-delay="4"] {
+      animation-delay: .32s;
+    }
+
+    .slide.is-active [data-delay="5"] {
+      animation-delay: .4s;
+    }
+
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 01 — Cover */
+    .title-slide {
+      display: block;
+      background:
+        linear-gradient(115deg, rgba(255, 255, 255, .035), transparent 32%),
+        #191815;
+    }
+
+    .title-slide::before {
+      width: 42px;
+      height: 42px;
+      opacity: .55;
+    }
+
+    .title-copy {
+      position: absolute;
+      top: 112px;
+      left: 104px;
+      z-index: 4;
+      width: 970px;
+    }
+
+    .title-kicker {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 68px;
+      color: rgba(255, 253, 248, .74);
+      font-family: var(--mono);
+      font-size: 15px;
+      letter-spacing: .1em;
+    }
+
+    .title-kicker span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-kicker span::before {
+      width: 7px;
+      height: 7px;
+      content: "";
+      background: var(--accent);
+    }
+
+    .title-kicker i {
+      width: 1px;
+      height: 18px;
+      background: rgba(255, 255, 255, .18);
+    }
+
+    .title-copy h1 {
+      max-width: 940px;
+      color: var(--white);
+      font-family: var(--display);
+      font-size: 142px;
+      font-weight: 900;
+      line-height: .99;
+      letter-spacing: -.068em;
+    }
+
+    .title-copy h1 em {
+      display: inline-block;
+      color: var(--accent);
+      font-style: normal;
+    }
+
+    .title-subtitle {
+      margin: 42px 0 0;
+      color: var(--white);
+      font-size: 29px;
+      font-weight: 500;
+      letter-spacing: .01em;
+    }
+
+    .title-audience {
+      width: 690px;
+      margin: 16px 0 0;
+      color: rgba(255, 253, 248, .62);
+      font-size: 19px;
+      line-height: 1.65;
+    }
+
+    .title-foot {
+      position: absolute;
+      left: 104px;
+      bottom: 70px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      color: rgba(255, 253, 248, .48);
+      font-family: var(--mono);
+      font-size: 13px;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .title-foot span {
+      display: block;
+      width: 50px;
+      height: 1px;
+      background: rgba(255, 255, 255, .22);
+    }
+
+    .hero-art {
+      position: absolute;
+      top: 108px;
+      right: 78px;
+      width: 690px;
+      height: 824px;
+    }
+
+    .hero-accent-plane {
+      position: absolute;
+      top: 105px;
+      right: 20px;
+      width: 555px;
+      height: 645px;
+      background: var(--accent);
+      transform: rotate(4.2deg);
+    }
+
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      opacity: .23;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, .2) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .2) 1px, transparent 1px);
+      background-size: 52px 52px;
+      mask-image: linear-gradient(to bottom, transparent, black 20%, black 76%, transparent);
+    }
+
+    .workspace-window {
+      position: absolute;
+      top: 58px;
+      left: 20px;
+      width: 620px;
+      height: 650px;
+      overflow: hidden;
+      color: var(--ink);
+      background: var(--paper-light);
+      border: 1px solid rgba(255, 255, 255, .32);
+      box-shadow: 0 34px 80px rgba(0, 0, 0, .44);
+      transform: rotate(-2.25deg);
+    }
+
+    .window-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 16px;
+      background: #d9d1c3;
+      border-bottom: 1px solid rgba(23, 22, 20, .12);
+    }
+
+    .window-bar i {
+      width: 8px;
+      height: 8px;
+      border: 1px solid rgba(23, 22, 20, .55);
+      border-radius: 50%;
+    }
+
+    .window-bar span {
+      margin-left: 8px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .1em;
+    }
+
+    .window-body {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      height: calc(100% - 42px);
+    }
+
+    .window-side {
+      padding: 21px 14px;
+      background: #e9e2d5;
+      border-right: 1px solid rgba(23, 22, 20, .12);
+    }
+
+    .ws-label {
+      margin: 0 0 14px;
+      color: rgba(23, 22, 20, .5);
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: .11em;
+    }
+
+    .ws-item {
+      height: 26px;
+      margin-bottom: 7px;
+      background: rgba(23, 22, 20, .075);
+    }
+
+    .ws-item.is-on {
+      position: relative;
+      background: rgba(237, 90, 53, .4);
+    }
+
+    .ws-item.is-on::before {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 3px;
+      content: "";
+      background: var(--accent);
+    }
+
+    .window-main {
+      display: flex;
+      flex-direction: column;
+      padding: 27px 28px 21px;
+    }
+
+    .window-main .ws-label {
+      margin-bottom: 12px;
+    }
+
+    .prompt-strip {
+      padding: 16px 17px;
+      background: #fffdf8;
+      border: 1px solid rgba(23, 22, 20, .17);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.55;
+    }
+
+    .prompt-strip b {
+      color: var(--accent-dark);
+      font-weight: 700;
+    }
+
+    .agent-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 18px;
+      font-family: var(--mono);
+      font-size: 10px;
+      line-height: 1.55;
+    }
+
+    .agent-line span:first-child {
+      width: 8px;
+      height: 8px;
+      margin-top: 3px;
+      background: var(--accent);
+      flex: 0 0 auto;
+    }
+
+    .activity-card {
+      display: grid;
+      grid-template-columns: 58px 1fr;
+      gap: 11px;
+      margin-top: 15px;
+      padding: 13px;
+      background: #f0eadf;
+      border-left: 3px solid rgba(23, 22, 20, .25);
+    }
+
+    .activity-card b {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+      line-height: 1.4;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .activity-card .bars {
+      display: grid;
+      gap: 6px;
+      padding-top: 2px;
+    }
+
+    .activity-card .bars i {
+      display: block;
+      height: 5px;
+      background: rgba(23, 22, 20, .14);
+    }
+
+    .activity-card .bars i:nth-child(1) {
+      width: 91%;
+    }
+
+    .activity-card .bars i:nth-child(2) {
+      width: 72%;
+    }
+
+    .activity-card .bars i:nth-child(3) {
+      width: 84%;
+    }
+
+    .tool-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 18px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(23, 22, 20, .1);
+    }
+
+    .hero-output {
+      margin-top: auto;
+      padding: 15px 16px 13px;
+      background: #f0eadf;
+      border: 1px solid rgba(23, 22, 20, .11);
+    }
+
+    .hero-output-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: .06em;
+    }
+
+    .hero-output-head i {
+      padding: 4px 6px;
+      color: var(--ink);
+      background: var(--acid);
+      font-style: normal;
+    }
+
+    .hero-output-lines {
+      display: grid;
+      gap: 7px;
+      margin-top: 15px;
+    }
+
+    .hero-output-lines i {
+      display: block;
+      height: 6px;
+      background: rgba(23, 22, 20, .13);
+    }
+
+    .hero-output-lines i:nth-child(1) {
+      width: 56%;
+      background: rgba(23, 22, 20, .35);
+    }
+
+    .hero-output-lines i:nth-child(2) {
+      width: 92%;
+    }
+
+    .hero-output-lines i:nth-child(3) {
+      width: 78%;
+    }
+
+    .hero-output-tags {
+      display: flex;
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .hero-output-tags span {
+      padding: 4px 6px;
+      color: rgba(23, 22, 20, .66);
+      border: 1px solid rgba(23, 22, 20, .15);
+      font-family: var(--mono);
+      font-size: 8px;
+    }
+
+    .tool-chip {
+      padding: 6px 9px;
+      background: transparent;
+      border: 1px solid rgba(23, 22, 20, .22);
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: .04em;
+    }
+
+    .tool-chip.is-live {
+      color: #fff;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .hero-selection {
+      position: absolute;
+      top: 36px;
+      left: 0;
+      width: 648px;
+      height: 700px;
+      pointer-events: none;
+      border: 1px solid rgba(255, 253, 248, .36);
+    }
+
+    .hero-selection::before,
+    .hero-selection::after {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      content: "";
+      border-color: var(--white);
+      border-style: solid;
+    }
+
+    .hero-selection::before {
+      top: -1px;
+      left: -1px;
+      border-width: 3px 0 0 3px;
+    }
+
+    .hero-selection::after {
+      right: -1px;
+      bottom: -1px;
+      border-width: 0 3px 3px 0;
+    }
+
+    .hero-stamp {
+      position: absolute;
+      right: 18px;
+      bottom: 34px;
+      z-index: 3;
+      color: rgba(255, 253, 248, .62);
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.55;
+      letter-spacing: .08em;
+      text-align: right;
+      text-transform: uppercase;
+    }
+
+    .hero-stamp b {
+      color: var(--acid);
+      font-weight: 500;
+    }
+
+    /* 02 — Journey */
+    .journey-slide {
+      background:
+        linear-gradient(90deg, transparent 0 71%, rgba(237, 90, 53, .09) 71% 100%),
+        var(--paper);
+    }
+
+    .journey-title {
+      width: 1200px;
+      margin-top: 94px;
+      font-size: 103px;
+      line-height: 1.04;
+    }
+
+    .journey-title em {
+      position: relative;
+      display: inline-block;
+      color: var(--ink);
+      z-index: 1;
+    }
+
+    .journey-title em::after {
+      position: absolute;
+      right: -8px;
+      bottom: 4px;
+      left: -8px;
+      z-index: -1;
+      height: 26px;
+      content: "";
+      background: var(--accent);
+      transform: rotate(-1.2deg);
+    }
+
+    .journey-lede {
+      width: 760px;
+      margin: 30px 0 0;
+      color: var(--ink-soft);
+      font-size: 23px;
+      line-height: 1.7;
+    }
+
+    .journey-lede strong {
+      color: var(--ink);
+      font-weight: 650;
+    }
+
+    .timeline {
+      position: absolute;
+      right: 96px;
+      bottom: 124px;
+      left: 96px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 78px;
+    }
+
+    .timeline::before {
+      position: absolute;
+      top: 19px;
+      right: 0;
+      left: 0;
+      height: 2px;
+      content: "";
+      background: var(--line-strong);
+    }
+
+    .timeline::after {
+      position: absolute;
+      top: 12px;
+      left: calc(66.666% + 24px);
+      width: 16px;
+      height: 16px;
+      content: "";
+      background: var(--accent);
+      border: 4px solid var(--paper);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-top: 54px;
+    }
+
+    .timeline-item::before {
+      position: absolute;
+      top: 13px;
+      left: 0;
+      width: 14px;
+      height: 14px;
+      content: "";
+      background: var(--ink);
+      border: 4px solid var(--paper);
+      box-shadow: 0 0 0 1px var(--ink);
+    }
+
+    .timeline-item.time {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: .06em;
+    }
+
+    .timeline-item h3 {
+      margin: 11px 0 9px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -.02em;
+    }
+
+    .timeline-item p {
+      max-width: 360px;
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 18px;
+      line-height: 1.6;
+    }
+
+    .journey-note {
+      position: absolute;
+      top: 120px;
+      right: 94px;
+      width: 334px;
+      padding: 24px 26px 25px;
+      color: var(--ink);
+      background: var(--paper-light);
+      border: 1px solid var(--line);
+      font-size: 17px;
+      line-height: 1.65;
+    }
+
+    .journey-note b {
+      display: block;
+      margin-bottom: 12px;
+      color: var(--accent-dark);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    /* 03 — Questions */
+    .questions-slide {
+      background:
+        radial-gradient(circle at 84% 10%, rgba(237, 90, 53, .15), transparent 28%),
+        var(--paper);
+    }
+
+    .questions-title {
+      margin-top: 58px;
+      font-size: 85px;
+      line-height: 1.06;
+    }
+
+    .questions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 92px;
+      margin-top: 88px;
+    }
+
+    .question-block {
+      position: relative;
+      min-height: 390px;
+      padding-top: 108px;
+    }
+
+    .question-block + .question-block {
+      padding-top: 160px;
+    }
+
+    .question-num {
+      position: absolute;
+      top: -47px;
+      left: -8px;
+      color: transparent;
+      font-family: var(--display);
+      font-size: 200px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -.08em;
+      -webkit-text-stroke: 2px rgba(23, 22, 20, .17);
+    }
+
+    .question-block + .question-block .question-num {
+      top: -4px;
+      color: var(--accent);
+      -webkit-text-stroke: 0;
+      opacity: .95;
+    }
+
+    .question-block h3 {
+      position: relative;
+      max-width: 660px;
+      margin: 0 0 24px;
+      font-family: var(--display);
+      font-size: 46px;
+      font-weight: 800;
+      line-height: 1.27;
+      letter-spacing: -.035em;
+    }
+
+    .question-block p {
+      max-width: 550px;
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 20px;
+      line-height: 1.65;
+    }
+
+    .question-mark {
+      position: absolute;
+      top: 93px;
+      right: 92px;
+      width: 114px;
+      height: 88px;
+      border: 1px solid var(--line-strong);
+    }
+
+    .question-mark::before,
+    .question-mark::after {
+      position: absolute;
+      content: "";
+      background: var(--accent);
+    }
+
+    .question-mark::before {
+      top: -3px;
+      left: -3px;
+      width: 26px;
+      height: 26px;
+      border: 3px solid var(--paper);
+    }
+
+    .question-mark::after {
+      right: -12px;
+      bottom: 19px;
+      width: 56px;
+      height: 9px;
+    }
+
+    /* 04 — Web vs Harness */
+    .compare-slide {
+      background: var(--paper-deep);
+    }
+
+    .compare-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 60px;
+      margin-top: 40px;
+    }
+
+    .compare-title {
+      max-width: 1040px;
+      font-size: 76px;
+      line-height: 1.08;
+    }
+
+    .compare-aside {
+      width: 450px;
+      padding-bottom: 7px;
+      color: var(--ink-soft);
+      font-size: 18px;
+      line-height: 1.65;
+    }
+
+    .compare-aside b {
+      color: var(--ink);
+      font-weight: 650;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 28px;
+      margin-top: 44px;
+    }
+
+    .compare-card {
+      position: relative;
+      min-height: 535px;
+      overflow: hidden;
+      padding: 31px 34px 30px;
+    }
+
+    .compare-card--web {
+      color: var(--ink);
+      background: rgba(251, 248, 241, .6);
+      border: 1px dashed rgba(23, 22, 20, .35);
+    }
+
+    .compare-card--local {
+      color: var(--white);
+      background: #1d1c19;
+    }
+
+    .compare-card-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .compare-card-label span:last-child {
+      opacity: .5;
+    }
+
+    .web-window {
+      position: absolute;
+      top: 90px;
+      right: 56px;
+      left: 56px;
+      height: 260px;
+      background: #fbf8f1;
+      border: 1px solid rgba(23, 22, 20, .25);
+    }
+
+    .web-window-bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 13px;
+      border-bottom: 1px solid rgba(23, 22, 20, .13);
+    }
+
+    .web-window-bar i {
+      width: 7px;
+      height: 7px;
+      border: 1px solid rgba(23, 22, 20, .45);
+      border-radius: 50%;
+    }
+
+    .upload-zone {
+      position: absolute;
+      top: 68px;
+      right: 72px;
+      left: 72px;
+      height: 132px;
+      border: 1px dashed rgba(23, 22, 20, .28);
+    }
+
+    .upload-zone::before {
+      position: absolute;
+      top: 32px;
+      left: 50%;
+      width: 42px;
+      height: 42px;
+      content: "↑";
+      color: var(--accent-dark);
+      font-family: var(--mono);
+      font-size: 33px;
+      font-weight: 300;
+      line-height: 40px;
+      text-align: center;
+      border: 1px solid rgba(237, 90, 53, .55);
+      transform: translateX(-50%);
+    }
+
+    .upload-zone span {
+      position: absolute;
+      right: 0;
+      bottom: 19px;
+      left: 0;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .08em;
+      text-align: center;
+      opacity: .55;
+      text-transform: uppercase;
+    }
+
+    .flow-line {
+      position: absolute;
+      right: 108px;
+      bottom: 96px;
+      left: 108px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      color: rgba(23, 22, 20, .74);
+      font-family: var(--mono);
+      font-size: 13px;
+      letter-spacing: .05em;
+    }
+
+    .flow-line i {
+      position: relative;
+      width: 62px;
+      height: 1px;
+      background: rgba(23, 22, 20, .24);
+    }
+
+    .flow-line i::after {
+      position: absolute;
+      top: -3px;
+      right: 0;
+      width: 7px;
+      height: 7px;
+      content: "";
+      border-top: 1px solid rgba(23, 22, 20, .35);
+      border-right: 1px solid rgba(23, 22, 20, .35);
+      transform: rotate(45deg);
+    }
+
+    .web-takeaway,
+    .local-takeaway {
+      position: absolute;
+      right: 34px;
+      bottom: 36px;
+      left: 34px;
+      margin: 0;
+      font-family: var(--display);
+      font-size: 29px;
+      font-weight: 800;
+      line-height: 1.34;
+      letter-spacing: -.025em;
+    }
+
+    .web-takeaway {
+      color: var(--ink-soft);
+    }
+
+    .local-takeaway {
+      color: var(--white);
+    }
+
+    .local-takeaway span {
+      color: var(--acid);
+    }
+
+    .local-canvas {
+      position: absolute;
+      top: 77px;
+      right: 31px;
+      left: 31px;
+      height: 336px;
+      overflow: hidden;
+      background: #282622;
+      border: 1px solid rgba(255, 255, 255, .12);
+    }
+
+    .local-canvas-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 35px;
+      padding: 0 12px;
+      color: rgba(255, 253, 248, .52);
+      border-bottom: 1px solid rgba(255, 255, 255, .1);
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .local-canvas-body {
+      display: grid;
+      grid-template-columns: 1.25fr .75fr;
+      height: calc(100% - 35px);
+    }
+
+    .file-stack {
+      padding: 21px;
+      border-right: 1px solid rgba(255, 255, 255, .08);
+    }
+
+    .file-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 38px;
+      padding: 0 10px;
+      margin-bottom: 6px;
+      color: rgba(255, 253, 248, .72);
+      background: rgba(255, 255, 255, .035);
+      font-family: var(--mono);
+      font-size: 10px;
+    }
+
+    .file-row::before {
+      width: 15px;
+      height: 11px;
+      content: "";
+      border: 1px solid rgba(255, 253, 248, .35);
+      border-top: 0;
+    }
+
+    .file-row.is-active {
+      color: var(--white);
+      background: rgba(237, 90, 53, .24);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .file-row.is-active::before {
+      border-color: var(--accent);
+    }
+
+    .tool-stack {
+      padding: 21px 14px;
+    }
+
+    .tool-stack .mono-label {
+      margin-bottom: 12px;
+      color: rgba(255, 253, 248, .35);
+      font-size: 8px;
+    }
+
+    .tool-pill {
+      margin-bottom: 8px;
+      padding: 8px 9px;
+      color: rgba(255, 253, 248, .74);
+      border: 1px solid rgba(255, 255, 255, .13);
+      font-family: var(--mono);
+      font-size: 9px;
+    }
+
+    .tool-pill.is-acid {
+      color: var(--ink);
+      background: var(--acid);
+      border-color: var(--acid);
+    }
+
+    .location-tag {
+      position: absolute;
+      right: 35px;
+      bottom: 123px;
+      padding: 8px 11px;
+      color: var(--ink);
+      background: var(--acid);
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+
+    .compare-foot {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-top: 23px;
+      color: var(--ink-faint);
+      font-family: var(--mono);
+      font-size: 14px;
+      letter-spacing: .02em;
+    }
+
+    .compare-foot::before {
+      width: 38px;
+      height: 2px;
+      content: "";
+      background: var(--accent);
+    }
+
+    /* 05 — Component map */
+    .map-slide {
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, .23) 1px, transparent 1px),
+        linear-gradient(rgba(255, 255, 255, .23) 1px, transparent 1px),
+        var(--paper);
+      background-size: 64px 64px;
+    }
+
+    .map-intro {
+      position: absolute;
+      top: 155px;
+      left: 96px;
+      width: 610px;
+    }
+
+    .map-title {
+      margin-top: 29px;
+      font-size: 76px;
+      line-height: 1.08;
+    }
+
+    .map-title em {
+      display: inline-block;
+      color: var(--accent);
+    }
+
+    .map-desc {
+      width: 510px;
+      margin: 30px 0 0;
+      color: var(--ink-soft);
+      font-size: 22px;
+      line-height: 1.75;
+    }
+
+    .map-quote {
+      width: 500px;
+      margin-top: 73px;
+      padding: 23px 0 0 24px;
+      border-left: 3px solid var(--accent);
+      font-family: var(--display);
+      font-size: 29px;
+      font-weight: 800;
+      line-height: 1.48;
+      letter-spacing: -.02em;
+    }
+
+    .map-quote small {
+      display: block;
+      margin-top: 12px;
+      color: var(--ink-faint);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1.55;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .component-map {
+      position: absolute;
+      top: 138px;
+      right: 55px;
+      width: 1030px;
+      height: 790px;
+    }
+
+    .map-connectors {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .map-connectors path {
+      fill: none;
+      stroke: rgba(23, 22, 20, .32);
+      stroke-width: 1.5;
+      stroke-dasharray: 7 8;
+    }
+
+    .map-hub {
+      position: absolute;
+      top: 315px;
+      left: 385px;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 260px;
+      height: 154px;
+      color: var(--white);
+      background: var(--accent);
+      box-shadow: 15px 15px 0 rgba(23, 22, 20, .1);
+    }
+
+    .map-hub .mono-label {
+      margin-bottom: 9px;
+      font-size: 10px;
+      opacity: .72;
+    }
+
+    .map-hub strong {
+      font-family: var(--display);
+      font-size: 33px;
+      line-height: 1.15;
+      letter-spacing: -.03em;
+    }
+
+    .map-node {
+      position: absolute;
+      z-index: 3;
+      width: 264px;
+      min-height: 138px;
+      padding: 23px 24px 20px;
+      background: var(--paper-light);
+      border: 1px solid rgba(23, 22, 20, .35);
+    }
+
+    .map-node::before {
+      position: absolute;
+      top: -1px;
+      left: -1px;
+      width: 30px;
+      height: 3px;
+      content: "";
+      background: var(--ink);
+    }
+
+    .map-node .node-id {
+      display: block;
+      margin-bottom: 9px;
+      color: var(--ink-faint);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .08em;
+    }
+
+    .map-node h3 {
+      margin: 0 0 8px;
+      font-size: 27px;
+      font-weight: 750;
+      line-height: 1.2;
+      letter-spacing: -.025em;
+    }
+
+    .map-node p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    .node-model {
+      top: 4px;
+      left: 383px;
+    }
+
+    .node-context {
+      top: 220px;
+      left: 42px;
+    }
+
+    .node-tools {
+      top: 220px;
+      right: 40px;
+    }
+
+    .node-skill {
+      top: 568px;
+      left: 156px;
+    }
+
+    .node-env {
+      top: 568px;
+      right: 132px;
+    }
+
+    .node-model::before {
+      background: var(--accent);
+    }
+
+    .node-skill::before {
+      background: var(--accent);
+    }
+
+    .map-caption {
+      position: absolute;
+      right: 62px;
+      bottom: 29px;
+      color: var(--ink-faint);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .03em;
+    }
+
+    /* 06 — Interface */
+    .interface-slide {
+      color: var(--white);
+      background:
+        radial-gradient(circle at 92% 8%, rgba(237, 90, 53, .2), transparent 30%),
+        #181714;
+    }
+
+    .interface-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 56px;
+      margin-top: 32px;
+    }
+
+    .interface-title {
+      font-size: 66px;
+      line-height: 1.1;
+    }
+
+    .interface-note {
+      width: 466px;
+      padding-bottom: 7px;
+      color: rgba(255, 253, 248, .62);
+      font-size: 17px;
+      line-height: 1.62;
+    }
+
+    .interface-note b {
+      color: var(--acid);
+      font-weight: 500;
+    }
+
+    .app-frame {
+      position: absolute;
+      top: 263px;
+      right: 72px;
+      bottom: 63px;
+      left: 72px;
+      overflow: hidden;
+      background: #22211e;
+      border: 1px solid rgba(255, 255, 255, .17);
+      border-radius: 12px;
+      box-shadow: 0 26px 70px rgba(0, 0, 0, .32);
+    }
+
+    .app-chrome {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 47px;
+      padding: 0 18px;
+      background: #292825;
+      border-bottom: 1px solid rgba(255, 255, 255, .1);
+    }
+
+    .app-dots {
+      display: flex;
+      gap: 7px;
+    }
+
+    .app-dots i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 253, 248, .22);
+    }
+
+    .app-dots i:first-child {
+      background: var(--accent);
+    }
+
+    .app-title {
+      color: rgba(255, 253, 248, .55);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .05em;
+    }
+
+    .app-mode {
+      padding: 6px 9px;
+      color: rgba(255, 253, 248, .7);
+      border: 1px solid rgba(255, 255, 255, .13);
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: .04em;
+    }
+
+    .app-body {
+      display: grid;
+      grid-template-columns: 292px 1fr 418px;
+      height: calc(100% - 47px);
+    }
+
+    .app-sidebar {
+      padding: 19px 16px;
+      background: #242320;
+      border-right: 1px solid rgba(255, 255, 255, .09);
+    }
+
+    .app-pane-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 17px;
+      color: rgba(255, 253, 248, .55);
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+
+    .app-pane-label b {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      color: var(--ink);
+      background: var(--acid);
+      font-size: 9px;
+    }
+
+    .project-box {
+      padding: 12px;
+      margin-bottom: 10px;
+      background: rgba(255, 255, 255, .045);
+      border: 1px solid rgba(255, 255, 255, .07);
+    }
+
+    .project-box.is-selected {
+      background: rgba(237, 90, 53, .15);
+      border-color: rgba(237, 90, 53, .35);
+    }
+
+    .project-box strong {
+      display: block;
+      margin-bottom: 5px;
+      color: rgba(255, 253, 248, .86);
+      font-size: 13px;
+      font-weight: 550;
+    }
+
+    .project-box span {
+      color: rgba(255, 253, 248, .35);
+      font-family: var(--mono);
+      font-size: 9px;
+    }
+
+    .workspace-path {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 11px;
+      margin-top: 16px;
+      color: rgba(255, 253, 248, .58);
+      background: rgba(255, 255, 255, .035);
+      border: 1px dashed rgba(255, 255, 255, .16);
+      font-family: var(--mono);
+      font-size: 9px;
+    }
+
+    .workspace-path::before {
+      width: 13px;
+      height: 9px;
+      content: "";
+      border: 1px solid rgba(217, 239, 114, .6);
+      border-top: 0;
+    }
+
+    .app-center {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding: 19px 27px 20px;
+      background:
+        linear-gradient(rgba(255, 255, 255, .022) 1px, transparent 1px),
+        #1d1c19;
+      background-size: 100% 36px;
+    }
+
+    .chat-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
+    }
+
+    .chat-title strong {
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .chat-title span {
+      color: rgba(255, 253, 248, .35);
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: .04em;
+    }
+
+    .user-message {
+      align-self: flex-end;
+      width: 77%;
+      margin-top: 24px;
+      padding: 15px 17px;
+      color: var(--ink);
+      background: #e9e1d4;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .user-message b {
+      color: var(--accent-dark);
+    }
+
+    .agent-response {
+      width: 86%;
+      margin-top: 23px;
+      color: rgba(255, 253, 248, .8);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .agent-response p {
+      margin: 0 0 12px;
+    }
+
+    .tool-call {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 12px;
+      margin: 9px 0;
+      color: rgba(255, 253, 248, .66);
+      background: #2b2925;
+      border-left: 2px solid var(--accent);
+      font-family: var(--mono);
+      font-size: 9px;
+    }
+
+    .tool-call span:last-child {
+      color: var(--acid);
+    }
+
+    .skill-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 5px;
+      padding: 7px 9px;
+      color: var(--ink);
+      background: var(--acid);
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+    }
+
+    .composer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 52px;
+      padding: 0 14px;
+      margin-top: auto;
+      color: rgba(255, 253, 248, .33);
+      background: #262520;
+      border: 1px solid rgba(255, 255, 255, .11);
+      font-size: 12px;
+    }
+
+    .composer span:last-child {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      color: var(--ink);
+      background: var(--accent);
+      font-family: var(--mono);
+      font-size: 15px;
+    }
+
+    .app-preview {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding: 16px 15px 17px;
+      color: var(--ink);
+      background: #eae4d9;
+      border-left: 1px solid rgba(255, 255, 255, .09);
+    }
+
+    .preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 11px;
+      border-bottom: 1px solid rgba(23, 22, 20, .14);
+    }
+
+    .preview-bar span {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: .04em;
+    }
+
+    .preview-address {
+      margin-top: 11px;
+      padding: 8px 9px;
+      color: rgba(23, 22, 20, .45);
+      background: rgba(255, 255, 255, .5);
+      border: 1px solid rgba(23, 22, 20, .09);
+      font-family: var(--mono);
+      font-size: 8px;
+    }
+
+    .preview-document {
+      flex: 1;
+      padding: 20px 22px;
+      margin-top: 11px;
+      overflow: hidden;
+      background: #fffdf8;
+      border: 1px solid rgba(23, 22, 20, .11);
+    }
+
+    .preview-document .doc-kicker {
+      margin-bottom: 8px;
+      color: var(--accent-dark);
+      font-family: var(--mono);
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: .08em;
+    }
+
+    .preview-document h3 {
+      width: 84%;
+      height: 22px;
+      margin: 0 0 17px;
+      background: #25231f;
+    }
+
+    .preview-document .doc-meta {
+      display: flex;
+      gap: 7px;
+      margin-bottom: 18px;
+    }
+
+    .preview-document .doc-meta i {
+      width: 56px;
+      height: 5px;
+      background: rgba(23, 22, 20, .18);
+    }
+
+    .doc-section {
+      display: grid;
+      grid-template-columns: 73px 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .doc-section b {
+      height: 5px;
+      margin-top: 3px;
+      background: var(--accent);
+    }
+
+    .doc-lines {
+      display: grid;
+      gap: 6px;
+    }
+
+    .doc-lines i {
+      height: 4px;
+      background: rgba(23, 22, 20, .14);
+    }
+
+    .doc-lines i:nth-child(2) {
+      width: 83%;
+    }
+
+    .doc-lines i:nth-child(3) {
+      width: 92%;
+    }
+
+    .preview-check {
+      position: absolute;
+      right: 30px;
+      bottom: 30px;
+      padding: 8px 10px;
+      color: var(--ink);
+      background: var(--acid);
+      font-family: var(--mono);
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: .03em;
+    }
+
+    .component-strip {
+      position: absolute;
+      right: 72px;
+      bottom: 25px;
+      left: 72px;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: rgba(255, 253, 248, .46);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .04em;
+    }
+
+    .component-strip span {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .component-strip span::before {
+      width: 5px;
+      height: 5px;
+      content: "";
+      background: rgba(237, 90, 53, .75);
+    }
+
+    /* 07 — Pivot */
+    .pivot-slide {
+      display: flex;
+      align-items: stretch;
+      color: var(--ink);
+      background: var(--accent);
+    }
+
+    .pivot-copy {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      width: 1320px;
+      padding-left: 104px;
+    }
+
+    .pivot-kicker {
+      margin-bottom: 43px;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 650;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .pivot-title {
+      max-width: 1150px;
+      font-size: 119px;
+      line-height: 1.02;
+      letter-spacing: -.065em;
+    }
+
+    .pivot-sub {
+      width: 760px;
+      margin: 34px 0 0;
+      font-size: 27px;
+      font-weight: 500;
+      line-height: 1.6;
+    }
+
+    .pivot-number {
+      position: absolute;
+      right: -38px;
+      bottom: -167px;
+      z-index: -1;
+      color: rgba(23, 22, 20, .12);
+      font-family: var(--display);
+      font-size: 630px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -.09em;
+    }
+
+    .pivot-panel {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: flex-end;
+      width: 600px;
+      padding: 0 64px 74px 52px;
+      margin-left: auto;
+      color: var(--white);
+      background: var(--ink);
+    }
+
+    .pivot-panel p {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 48px;
+      font-weight: 800;
+      line-height: 1.32;
+      letter-spacing: -.03em;
+    }
+
+    .pivot-panel p span {
+      color: var(--acid);
+    }
+
+    /* 08 — Prompt handoff */
+    .prompt-slide {
+      background:
+        radial-gradient(circle at 3% 94%, rgba(237, 90, 53, .13), transparent 28%),
+        var(--paper);
+    }
+
+    .prompt-layout {
+      display: grid;
+      grid-template-columns: 650px 1fr;
+      gap: 102px;
+      margin-top: 63px;
+    }
+
+    .prompt-title {
+      margin-top: 38px;
+      font-size: 80px;
+      line-height: 1.1;
+    }
+
+    .prompt-title em {
+      color: var(--accent);
+    }
+
+    .prompt-lede {
+      width: 560px;
+      margin-top: 31px;
+      color: var(--ink-soft);
+      font-size: 23px;
+      line-height: 1.73;
+    }
+
+    .prompt-claim {
+      position: relative;
+      width: 550px;
+      margin-top: 65px;
+      padding: 24px 24px 23px 64px;
+      color: var(--ink);
+      background: var(--paper-light);
+      border: 1px solid var(--line);
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.6;
+    }
+
+    .prompt-claim::before {
+      position: absolute;
+      top: 21px;
+      left: 23px;
+      content: "↳";
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 25px;
+      font-weight: 400;
+    }
+
+    .brief-paper {
+      position: relative;
+      min-height: 675px;
+      padding: 39px 44px 35px;
+      background: var(--paper-light);
+      border: 1px solid var(--line-strong);
+      box-shadow: 18px 18px 0 rgba(23, 22, 20, .055);
+    }
+
+    .brief-paper::before {
+      position: absolute;
+      top: -10px;
+      right: 32px;
+      width: 156px;
+      height: 33px;
+      content: "";
+      background: var(--accent);
+      transform: rotate(1.5deg);
+      opacity: .9;
+    }
+
+    .brief-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 30px;
+      padding-bottom: 25px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brief-top .mono-label {
+      color: var(--ink-faint);
+      font-size: 11px;
+    }
+
+    .brief-top h3 {
+      margin: 8px 0 0;
+      font-family: var(--display);
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -.03em;
+    }
+
+    .brief-stamp {
+      padding: 8px 10px;
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      white-space: nowrap;
+    }
+
+    .brief-row {
+      display: grid;
+      grid-template-columns: 100px 1fr;
+      gap: 28px;
+      padding: 29px 0 25px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brief-row:last-child {
+      border-bottom: 0;
+    }
+
+    .brief-field {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .brief-field span {
+      color: var(--accent-dark);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.7;
+    }
+
+    .brief-field strong {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .brief-detail {
+      color: var(--ink-soft);
+      font-size: 18px;
+      line-height: 1.72;
+    }
+
+    .brief-detail b {
+      color: var(--ink);
+      font-weight: 650;
+    }
+
+    .brief-note {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-top: 30px;
+      color: var(--ink-faint);
+      font-family: var(--mono);
+      font-size: 14px;
+      letter-spacing: .03em;
+    }
+
+    .brief-note::before {
+      width: 34px;
+      height: 1px;
+      content: "";
+      background: var(--accent);
+    }
+
+    /* 09 — One line vs brief */
+    .difference-slide {
+      background: var(--paper-deep);
+    }
+
+    .difference-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 80px;
+      margin-top: 39px;
+    }
+
+    .difference-title {
+      font-size: 74px;
+      line-height: 1.08;
+    }
+
+    .difference-aside {
+      width: 480px;
+      padding-bottom: 5px;
+      color: var(--ink-soft);
+      font-size: 19px;
+      line-height: 1.65;
+    }
+
+    .difference-grid {
+      display: grid;
+      grid-template-columns: .9fr 1.25fr;
+      gap: 31px;
+      margin-top: 44px;
+    }
+
+    .wish-panel {
+      position: relative;
+      min-height: 562px;
+      padding: 39px 40px 34px;
+      color: var(--white);
+      background: #1c1b18;
+    }
+
+    .panel-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      color: rgba(255, 253, 248, .55);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .panel-label b {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 27px;
+      height: 27px;
+      color: var(--ink);
+      background: var(--accent);
+      font-size: 10px;
+    }
+
+    .wish-quote {
+      margin: 80px 0 0;
+      font-family: var(--display);
+      font-size: 42px;
+      font-weight: 800;
+      line-height: 1.4;
+      letter-spacing: -.03em;
+    }
+
+    .wish-quote::before {
+      display: block;
+      margin-bottom: 25px;
+      color: var(--accent);
+      font-family: Georgia, serif;
+      font-size: 86px;
+      font-weight: 400;
+      line-height: .6;
+      content: "“";
+    }
+
+    .wish-gaps {
+      position: absolute;
+      right: 40px;
+      bottom: 37px;
+      left: 40px;
+      padding-top: 19px;
+      color: rgba(255, 253, 248, .62);
+      border-top: 1px solid rgba(255, 255, 255, .12);
+      font-size: 17px;
+      line-height: 1.7;
+    }
+
+    .wish-gaps b {
+      color: var(--white);
+      font-weight: 600;
+    }
+
+    .brief-compare {
+      position: relative;
+      min-height: 562px;
+      padding: 33px 35px 29px;
+      background: var(--paper-light);
+      border: 1px solid var(--line-strong);
+    }
+
+    .brief-compare .panel-label {
+      color: var(--ink-faint);
+    }
+
+    .brief-compare .panel-label b {
+      color: var(--white);
+      background: var(--ink);
+    }
+
+    .compare-fields {
+      display: grid;
+      gap: 14px;
+      margin-top: 29px;
+    }
+
+    .compare-field {
+      display: grid;
+      grid-template-columns: 95px 1fr;
+      gap: 20px;
+      padding-bottom: 13px;
+      border-bottom: 1px solid rgba(23, 22, 20, .12);
+    }
+
+    .compare-field strong {
+      color: var(--accent-dark);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: .03em;
+      line-height: 1.7;
+    }
+
+    .compare-field p {
+      margin: 0;
+      color: var(--ink);
+      font-size: 17px;
+      line-height: 1.58;
+    }
+
+    .guess-count {
+      position: absolute;
+      right: 35px;
+      bottom: 28px;
+      left: 35px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      color: var(--ink-faint);
+      font-size: 16px;
+    }
+
+    .guess-count span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 30px;
+      color: var(--white);
+      background: var(--accent);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* 10 — Experiment */
+    .experiment-slide {
+      color: var(--white);
+      background:
+        radial-gradient(circle at 82% 16%, rgba(237, 90, 53, .19), transparent 34%),
+        #171614;
+    }
+
+    .experiment-index {
+      margin: 54px 0 0;
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .experiment-title {
+      position: relative;
+      z-index: 2;
+      width: 1390px;
+      margin-top: 27px;
+      font-size: 109px;
+      line-height: 1.03;
+    }
+
+    .experiment-title em {
+      color: var(--accent);
+    }
+
+    .experiment-sub {
+      width: 760px;
+      margin: 29px 0 0;
+      color: rgba(255, 253, 248, .68);
+      font-size: 22px;
+      line-height: 1.7;
+    }
+
+    .experiment-number {
+      position: absolute;
+      top: 50px;
+      right: 21px;
+      color: rgba(255, 253, 248, .035);
+      font-family: var(--display);
+      font-size: 760px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -.13em;
+      transform: translateY(-5%);
+    }
+
+    .experiment-options {
+      position: absolute;
+      right: 96px;
+      bottom: 100px;
+      left: 96px;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border-top: 1px solid rgba(255, 255, 255, .16);
+      border-bottom: 1px solid rgba(255, 255, 255, .16);
+    }
+
+    .experiment-option {
+      position: relative;
+      min-height: 166px;
+      padding: 25px 30px 22px;
+      border-right: 1px solid rgba(255, 255, 255, .16);
+    }
+
+    .experiment-option:last-child {
+      border-right: 0;
+    }
+
+    .experiment-option::before {
+      position: absolute;
+      top: -2px;
+      left: 30px;
+      width: 52px;
+      height: 3px;
+      content: "";
+      background: var(--accent);
+    }
+
+    .experiment-option b {
+      display: block;
+      margin-bottom: 19px;
+      color: rgba(255, 253, 248, .42);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .08em;
+    }
+
+    .experiment-option h3 {
+      margin: 0 0 10px;
+      font-size: 27px;
+      font-weight: 650;
+      letter-spacing: -.02em;
+    }
+
+    .experiment-option p {
+      margin: 0;
+      color: rgba(255, 253, 248, .56);
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .experiment-foot {
+      position: absolute;
+      right: 96px;
+      bottom: 54px;
+      left: 96px;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 30px;
+      color: rgba(255, 253, 248, .38);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .04em;
+    }
+
+    .experiment-foot span:last-child {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: rgba(255, 253, 248, .64);
+    }
+
+    .experiment-foot span:last-child::after {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      content: "→";
+      color: var(--ink);
+      background: var(--acid);
+      font-family: var(--mono);
+      font-size: 14px;
+    }
+
+    /* Presenter UI */
+    .deck-ui {
+      position: fixed;
+      right: 18px;
+      bottom: 17px;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: rgba(255, 253, 248, .8);
+      opacity: 0;
+      transition: opacity .25s ease;
+    }
+
+    .deck-ui.is-visible,
+    .deck-ui:hover,
+    .deck-ui:focus-within {
+      opacity: 1;
+    }
+
+    .ui-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 34px;
+      padding: 0 9px;
+      cursor: pointer;
+      background: rgba(255, 255, 255, .07);
+      border: 1px solid rgba(255, 255, 255, .16);
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1;
+      transition: background .18s ease, border-color .18s ease;
+    }
+
+    .ui-btn:hover {
+      background: rgba(255, 255, 255, .15);
+      border-color: rgba(255, 255, 255, .34);
+    }
+
+    .ui-btn:focus-visible {
+      outline: 2px solid var(--acid);
+      outline-offset: 2px;
+    }
+
+    .ui-counter {
+      min-width: 57px;
+      padding: 0 7px;
+      color: rgba(255, 253, 248, .6);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .04em;
+      text-align: center;
+    }
+
+    .progress-track {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 99;
+      height: 3px;
+      background: rgba(255, 255, 255, .08);
+    }
+
+    .progress-bar {
+      width: 10%;
+      height: 100%;
+      background: var(--accent);
+      transform-origin: left center;
+      transition: width .45s cubic-bezier(.2, .8, .2, 1);
+    }
+
+    .overview {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 44px;
+      visibility: hidden;
+      background: rgba(10, 10, 9, .92);
+      opacity: 0;
+      transition: opacity .25s ease, visibility .25s;
+    }
+
+    .overview.is-open {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .overview-panel {
+      width: min(1260px, 100%);
+    }
+
+    .overview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 24px;
+      color: var(--white);
+    }
+
+    .overview-head strong {
+      font-family: var(--display);
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -.03em;
+    }
+
+    .overview-head span {
+      color: rgba(255, 253, 248, .45);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .06em;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+
+    .overview-tile {
+      position: relative;
+      min-height: 134px;
+      padding: 19px 18px;
+      cursor: pointer;
+      color: var(--ink);
+      text-align: left;
+      background: var(--paper);
+      border: 1px solid transparent;
+      transition: transform .16s ease, border-color .16s ease;
+    }
+
+    .overview-tile:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+
+    .overview-tile.is-dark {
+      color: var(--white);
+      background: #24221f;
+    }
+
+    .overview-tile.is-accent {
+      background: var(--accent);
+    }
+
+    .overview-tile.is-current {
+      border-color: var(--acid);
+    }
+
+    .overview-tile b {
+      display: block;
+      margin-bottom: 22px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      opacity: .5;
+    }
+
+    .overview-tile span {
+      font-size: 16px;
+      font-weight: 650;
+      line-height: 1.4;
+    }
+
+    .notes-panel {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      bottom: 64px;
+      z-index: 110;
+      display: flex;
+      flex-direction: column;
+      width: min(430px, calc(100vw - 36px));
+      padding: 20px 22px;
+      color: var(--ink);
+      background: var(--paper-light);
+      border: 1px solid rgba(255, 255, 255, .2);
+      box-shadow: -14px 18px 50px rgba(0, 0, 0, .32);
+      visibility: hidden;
+      opacity: 0;
+      transform: translateX(16px);
+      transition: opacity .25s ease, transform .25s ease, visibility .25s;
+    }
+
+    .notes-panel.is-open {
+      visibility: visible;
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .notes-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .notes-head strong {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .08em;
+    }
+
+    .notes-head button {
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid var(--line-strong);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .notes-content {
+      flex: 1;
+      padding-top: 18px;
+      overflow: auto;
+      color: var(--ink-soft);
+      font-size: 14px;
+      line-height: 1.8;
+      white-space: pre-line;
+    }
+
+    .notes-content strong {
+      color: var(--ink);
+    }
+
+    .kbd-hint {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 95;
+      color: rgba(255, 253, 248, .32);
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: .04em;
+      opacity: 0;
+      animation: hint 5s ease 1.5s both;
+      pointer-events: none;
+    }
+
+    @keyframes hint {
+      0%, 76% {
+        opacity: 0;
+      }
+      10%, 56% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .deck-ui {
+        right: 8px;
+        bottom: 8px;
+      }
+
+      .ui-btn {
+        min-width: 30px;
+        height: 30px;
+        padding: 0 7px;
+        font-size: 10px;
+      }
+
+      .ui-counter {
+        min-width: 49px;
+        font-size: 9px;
+      }
+
+      .overview {
+        padding: 18px;
+      }
+
+      .overview-grid {
+        grid-template-columns: repeat(2, 1fr);
+        max-height: calc(100vh - 120px);
+        overflow: auto;
+      }
+
+      .notes-panel {
+        top: 10px;
+        right: 10px;
+        bottom: 52px;
+      }
+    }
+
+    @media print {
+      @page {
+        size: 1920px 1080px;
+        margin: 0;
+      }
+
+      html,
+      body {
+        width: auto;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+      }
+
+      .deck-ui,
+      .progress-track,
+      .overview,
+      .notes-panel,
+      .kbd-hint {
+        display: none !important;
+      }
+
+      .deck {
+        position: static;
+        overflow: visible;
+        background: #fff;
+      }
+
+      .stage {
+        position: static;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        box-shadow: none;
+        transform: none !important;
+      }
+
+      .slide {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        break-after: page;
+        page-break-after: always;
+      }
+
+      .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+      }
+
+      .page-counter {
+        right: 36px;
+        bottom: 31px;
+        left: auto;
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" aria-label="Agent 使用：从入门到进阶演示文稿">
+    <div class="stage" id="stage">
+      <!-- 01 -->
+      <section class="slide slide--dark title-slide is-active" data-title="封面：Agent 使用" data-section="OPENING">
+        <div class="hero-grid" aria-hidden="true"></div>
+        <div class="title-copy">
+          <div class="title-kicker" data-reveal>
+            <span>INTERNAL PRACTICE SHARE</span>
+            <i aria-hidden="true"></i>
+            <span>45 MIN</span>
+          </div>
+          <h1 class="display" data-reveal data-delay="1">Agent 使用<br><em>从入门到进阶</em></h1>
+          <p class="title-subtitle" data-reveal data-delay="2">利用 Agent 提升生产力</p>
+          <p class="title-audience" data-reveal data-delay="3">面向已经熟悉网页 AI、刚开始使用桌面 Harness 的同事。今天，我们把“会聊天”继续往前推一步。</p>
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-accent-plane"></div>
+          <div class="hero-selection"></div>
+          <div class="workspace-window" data-reveal data-delay="2">
+            <div class="window-bar">
+              <i></i><i></i><i></i>
+              <span>LOCAL WORKSPACE</span>
+            </div>
+            <div class="window-body">
+              <div class="window-side">
+                <p class="ws-label">PROJECT</p>
+                <div class="ws-item is-on"></div>
+                <div class="ws-item"></div>
+                <div class="ws-item"></div>
+                <p class="ws-label" style="margin-top: 24px;">SESSIONS</p>
+                <div class="ws-item"></div>
+                <div class="ws-item"></div>
+                <div class="ws-item"></div>
+                <div class="ws-item"></div>
+              </div>
+              <div class="window-main">
+                <p class="ws-label">WHAT SHOULD THE AGENT DO?</p>
+                <div class="prompt-strip">把这份周报整理成给项目负责人的简报。<br><b>先风险，后进展；不要改动数字。</b></div>
+                <div class="agent-line"><span></span><span>读取工作目录 / Q4-客户项目 / 周报.xlsx</span></div>
+                <div class="activity-card">
+                  <b>TOOL CALL</b>
+                  <div class="bars"><i></i><i></i><i></i></div>
+                </div>
+                <div class="activity-card">
+                  <b>SKILL</b>
+                  <div class="bars"><i></i><i></i><i></i></div>
+                </div>
+                <div class="agent-line"><span></span><span>生成项目简报 · 已进入检查</span></div>
+                <div class="hero-output">
+                  <div class="hero-output-head"><span>OUTPUT / 项目简报</span><i>READY</i></div>
+                  <div class="hero-output-lines"><i></i><i></i><i></i></div>
+                  <div class="hero-output-tags"><span>风险</span><span>进展</span><span>行动项</span></div>
+                </div>
+                <div class="tool-row">
+                  <span class="tool-chip is-live">FILES</span>
+                  <span class="tool-chip">SKILLS</span>
+                  <span class="tool-chip">BROWSER</span>
+                  <span class="tool-chip">TERMINAL</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="hero-stamp">FROM CHAT TOOL<br><b>TO WORK ENVIRONMENT</b></div>
+        </div>
+
+        <div class="title-foot">
+          <span></span>
+          AGENT / HARNESS / WORK
+        </div>
+
+        <div class="speaker-notes" hidden>大家好，今天和大家分享利用 Agent 提升生产力的一些知识和技巧。
+
+大家应该都是在 2022 年底到 2023 年初开始接触 ChatGPT 的。那时候基本是一问一答，后来有了 Cherry Studio、OpenWebUI，或者加系统提示词，但使用习惯没有根本变化。
+
+最近半年，随着 Claude Code、Codex、WorkBuddy、DeepSeek Harness 这些工具逐渐推广，大家开始更多关注桌面端 Agent 工具，也就是 Harness。
+
+这次分享面向已经比较熟悉网页端 AI、但刚开始接触桌面端 Harness 的同事。我们希望把基本组件、常用操作，以及如何接入自己的工作流讲清楚。</div>
+      </section>
+
+      <!-- 02 -->
+      <section class="slide journey-slide" data-title="从网页对话到工作台" data-section="CONTEXT">
+        <div class="slide-head">
+          <span class="kicker">起步的地方</span>
+          <span class="slide-section">WEB → PROMPT → HARNESS</span>
+        </div>
+        <h2 class="display journey-title" data-reveal>我们都已经会<br><em>和 AI 对话。</em></h2>
+        <p class="journey-lede" data-reveal data-delay="1">真正的新变化，是把 AI 放进一个<strong>可操作、可复用、可检查</strong>的工作环境。网页端也在快速进化，差别不只是“谁更聪明”。</p>
+
+        <aside class="journey-note" data-reveal data-delay="2">
+          <b>本次分享的起点</b>
+          不是从零学 AI，而是把已有的网页 AI 经验，迁移到桌面 Harness。
+        </aside>
+
+        <div class="timeline" data-reveal data-delay="3">
+          <article class="timeline-item">
+            <div class="time">2022 — 2023</div>
+            <h3>网页对话</h3>
+            <p>一问一答。需要什么材料，就先把材料传上去。</p>
+          </article>
+          <article class="timeline-item">
+            <div class="time">之后</div>
+            <h3>提示词与工作台</h3>
+            <p>系统提示词、资料上传、网页 Agent 模式，AI 开始更像一个助手。</p>
+          </article>
+          <article class="timeline-item">
+            <div class="time">最近半年</div>
+            <h3>桌面 Harness</h3>
+            <p>直接进入工作目录，调用工具，按任务配置自己的工作环境。</p>
+          </article>
+        </div>
+
+        <div class="speaker-notes" hidden>先回看一下我们是怎么开始用 AI 的。2022 年底到 2023 年初，绝大多数人用的是网页端或手机端，一问一答；后来出现了 Cherry Studio、OpenWebUI，本质上还是对话，只是增加了系统提示词。
+
+最近半年，Claude Code、Codex、WorkBuddy、DeepSeek Harness 等桌面端 Agent 工具逐渐推广。大家开始关注 Harness。这里先立一个判断：网页端并不是停滞不前，它也在不断加入 Agent 模式和能力；真正的变化，是 AI 开始进入一个更完整的工作环境。</div>
+      </section>
+
+      <!-- 03 -->
+      <section class="slide questions-slide" data-title="今天回答两个问题" data-section="THE TWO QUESTIONS">
+        <div class="slide-head">
+          <span class="kicker">今天的主线</span>
+          <span class="slide-section">TWO QUESTIONS / ONE PATH</span>
+        </div>
+        <h2 class="display questions-title" data-reveal>两个问题，<br>一条路径。</h2>
+        <div class="question-mark" aria-hidden="true"></div>
+
+        <div class="questions-grid">
+          <article class="question-block" data-reveal data-delay="1">
+            <span class="question-num">01</span>
+            <h3>Harness 额外给了我什么？</h3>
+            <p>从会聊天，到能在我的工作环境里看见材料、使用工具、完成操作。</p>
+          </article>
+          <article class="question-block" data-reveal data-delay="2">
+            <span class="question-num">02</span>
+            <h3>我的哪些做法，会影响最后交回来的东西？</h3>
+            <p>同一件工作，为什么换一种委托方式，结果就会不同。</p>
+          </article>
+        </div>
+
+        <div class="speaker-notes" hidden>我觉得大家最疑惑的应该是两个问题。
+
+第一，桌面端 AI 跟网页端相比，多了什么功能？有什么用？
+
+第二，我们怎么利用这些功能，提高效率、保证质量？
+
+今天会围绕这两个问题展开。前半段先回答“多了什么”，后半段把关注点放到“我的做法如何改变交付”。</div>
+      </section>
+
+      <!-- 04 -->
+      <section class="slide compare-slide" data-title="网页端与桌面 Harness" data-section="QUESTION 01 / ENVIRONMENT">
+        <div class="slide-head">
+          <span class="kicker">问题 01 / 工作环境</span>
+          <span class="slide-section">WEB AI VS DESKTOP HARNESS</span>
+        </div>
+
+        <div class="compare-heading">
+          <h2 class="display compare-title" data-reveal>网页端已经很能干。<br><em>但它不在你的工作现场。</em></h2>
+          <p class="compare-aside" data-reveal data-delay="1"><b>先排除一个误解：</b>网页端现在已经能开 Agent 模式，也能分析表格、写代码。这里比较的不是模型智力，而是工作环境从哪里来。</p>
+        </div>
+
+        <div class="compare-grid">
+          <article class="compare-card compare-card--web" data-reveal data-delay="2">
+            <div class="compare-card-label">
+              <span>网页 AI</span>
+              <span>OUTSIDE YOUR DESKTOP</span>
+            </div>
+            <div class="web-window" aria-hidden="true">
+              <div class="web-window-bar"><i></i><i></i><i></i></div>
+              <div class="upload-zone"><span>UPLOAD · PROCESS · DOWNLOAD</span></div>
+            </div>
+            <div class="flow-line" aria-hidden="true">
+              <span>上传材料</span><i></i><span>云端处理</span><i></i><span>取回结果</span>
+            </div>
+            <p class="web-takeaway">你先把材料带过去。</p>
+          </article>
+
+          <article class="compare-card compare-card--local" data-reveal data-delay="3">
+            <div class="compare-card-label">
+              <span>桌面 Harness</span>
+              <span>INSIDE YOUR WORKSPACE</span>
+            </div>
+            <div class="local-canvas" aria-hidden="true">
+              <div class="local-canvas-top">
+                <span>WORKSPACE / Q4 客户项目</span>
+                <span>LOCAL</span>
+              </div>
+              <div class="local-canvas-body">
+                <div class="file-stack">
+                  <div class="file-row">项目背景.md</div>
+                  <div class="file-row is-active">客户周报.xlsx</div>
+                  <div class="file-row">会议记录.docx</div>
+                  <div class="file-row">交付模板 /</div>
+                </div>
+                <div class="tool-stack">
+                  <div class="mono-label">ENABLED</div>
+                  <div class="tool-pill is-acid">Skill · 项目简报</div>
+                  <div class="tool-pill">Browser</div>
+                  <div class="tool-pill">Terminal</div>
+                  <div class="tool-pill">Local Files</div>
+                </div>
+              </div>
+            </div>
+            <span class="location-tag">权限由你配置</span>
+            <p class="local-takeaway">让 Agent <span>走到材料旁边。</span></p>
+          </article>
+        </div>
+
+        <div class="compare-foot">可定制性 + 与你共享同一套工作环境</div>
+
+        <div class="speaker-notes" hidden>网页端和桌面端有什么区别？现在的网页端基本都带 Agent 模式。你把一张 Excel 传上去，让它做统计分析，它也能在云端环境里使用相关 Skill、写 Python 代码。
+
+所以桌面端的优势并不是一个简单的“能力清单更长了”。它主要多在两件事。
+
+第一，可定制性。模型、工具、Skills、限制，都可以围绕自己的工作来配置。
+
+第二，共享一致的工作环境。电脑上的文档、表格、PPT、项目资料和常用软件，不再需要每次先上传；Agent 可以在获准的目录和权限内直接使用它们。左边是把材料带过去，右边是让 Agent 走到材料旁边。</div>
+      </section>
+
+      <!-- 05 -->
+      <section class="slide map-slide" data-title="Harness 的基本组件" data-section="QUESTION 01 / COMPONENTS">
+        <div class="slide-head">
+          <span class="kicker">认识 Harness / 组件</span>
+          <span class="slide-section">MODEL · CONTEXT · TOOLS · SKILL · ENVIRONMENT</span>
+        </div>
+
+        <div class="map-intro">
+          <h2 class="display map-title" data-reveal>像一个办公场所：<br><em>有人、有工具、<br>有规矩。</em></h2>
+          <p class="map-desc" data-reveal data-delay="1">模型、上下文、工具、Skill，以及工作目录、权限和执行环境，共同决定了 Agent 能不能把一件事做完。</p>
+          <blockquote class="map-quote" data-reveal data-delay="2">“你可以决定哪些区域能进、哪些设备能用。”</blockquote>
+        </div>
+
+        <div class="component-map" data-reveal data-delay="2">
+          <svg class="map-connectors" viewBox="0 0 1030 790" aria-hidden="true">
+            <path d="M515 395 C515 285 515 245 515 154" />
+            <path d="M450 395 C350 395 265 360 240 352" />
+            <path d="M580 395 C680 395 770 360 795 352" />
+            <path d="M465 448 C430 535 365 590 322 643" />
+            <path d="M570 448 C625 530 690 590 720 643" />
+            <circle cx="515" cy="395" r="4" fill="rgba(23,22,20,.36)" stroke="none" />
+          </svg>
+
+          <div class="map-hub">
+            <span class="mono-label">THIS TASK</span>
+            <strong>这件工作</strong>
+          </div>
+
+          <article class="map-node node-model">
+            <span class="node-id">01 / 大脑</span>
+            <h3>模型</h3>
+            <p>理解要求，分析问题，做判断和决策。</p>
+          </article>
+
+          <article class="map-node node-context">
+            <span class="node-id">02 / 视野</span>
+            <h3>上下文</h3>
+            <p>指令、历史、文件与背景资料，决定这次能看到什么。</p>
+          </article>
+
+          <article class="map-node node-tools">
+            <span class="node-id">03 / 双手</span>
+            <h3>工具</h3>
+            <p>读改文件、执行命令、使用浏览器，决定能做什么。</p>
+          </article>
+
+          <article class="map-node node-skill">
+            <span class="node-id">04 / 手册</span>
+            <h3>Skill</h3>
+            <p>固定的做法、标准与注意事项，不必每次重讲。</p>
+          </article>
+
+          <article class="map-node node-env">
+            <span class="node-id">05 / 现场</span>
+            <h3>目录 · 权限 · 环境</h3>
+            <p>在哪儿做，能碰什么，哪些操作需要确认。</p>
+          </article>
+        </div>
+        <div class="map-caption">不同产品布局可能不同，但这些角色基本都在。</div>
+
+        <div class="speaker-notes" hidden>一个 Harness 大概有哪些基本组件？这里以 DeepSeek Harness 为例。不同产品界面可能略有区别，但一般都能找到几个重要部分。
+
+模型是大脑，负责理解要求、分析问题和做决策。上下文是它这次能参考的信息，包括指令、对话历史、目录里的文件、背景资料。工具是手，包括读写文件、执行终端命令、使用浏览器。Skill 像岗位使用手册，把固定的操作习惯、判断标准和注意事项留下来。工作目录、权限和执行环境则是办公场所，决定它在哪儿做、能碰什么、哪些操作需要确认。
+
+大家可以先把这个概念记住，后面几个实验会分别打开其中几层。</div>
+      </section>
+
+      <!-- 06 -->
+      <section class="slide interface-slide" data-title="三栏界面导览" data-section="QUESTION 01 / INTERFACE">
+        <div class="slide-head">
+          <span class="kicker">切到实际界面</span>
+          <span class="slide-section">INTERFACE TOUR / SCHEMATIC</span>
+        </div>
+        <div class="interface-heading">
+          <h2 class="display interface-title" data-reveal>三栏界面，<br>背后是五种能力。</h2>
+          <p class="interface-note" data-reveal data-delay="1">左边是项目和会话，中间是对话与执行过程，右边是项目内的浏览器与结果。<b>界面是入口，真正发生变化的是材料、工具和权限。</b></p>
+        </div>
+
+        <div class="app-frame" data-reveal data-delay="2">
+          <div class="app-chrome">
+            <div class="app-dots"><i></i><i></i><i></i></div>
+            <span class="app-title">DEEPSEEK HARNESS · 项目工作台 / 界面示意</span>
+            <span class="app-mode">LOCAL WORKSPACE</span>
+          </div>
+
+          <div class="app-body">
+            <aside class="app-sidebar">
+              <div class="app-pane-label"><b>01</b> 项目与会话</div>
+              <div class="project-box is-selected"><strong>Q4 客户项目</strong><span>12 FILES · ACTIVE</span></div>
+              <div class="project-box"><strong>实施交接复盘</strong><span>8 FILES</span></div>
+              <div class="project-box"><strong>需求评审流程</strong><span>5 FILES · DIAGRAM</span></div>
+              <div class="workspace-path">~/Desktop/Q4-客户项目</div>
+              <div class="app-pane-label" style="margin-top: 25px;"><b>·</b> 最近会话</div>
+              <div class="project-box"><strong>整理项目简报</strong><span>13:42</span></div>
+              <div class="project-box"><strong>核对周报数据</strong><span>11:18</span></div>
+            </aside>
+
+            <section class="app-center">
+              <div class="chat-title">
+                <strong>整理项目简报</strong>
+                <span>MODEL · CONTEXT · TOOLS</span>
+              </div>
+              <div class="user-message"><b>目标</b>：给项目负责人做一页进度简报。<br><b>要求</b>：先写风险，不改数字，保留 3 条行动项。</div>
+              <div class="agent-response">
+                <p>我先读取周报和项目背景，再按已有模板整理。</p>
+                <div class="tool-call"><span>read_files · 客户周报.xlsx</span><span>DONE</span></div>
+                <div class="tool-call"><span>read_files · 项目背景.md</span><span>DONE</span></div>
+                <div class="tool-call"><span>browser · 打开交付预览</span><span>RUNNING</span></div>
+                <span class="skill-inline">SKILL / 项目简报格式</span>
+              </div>
+              <div class="composer">
+                <span>描述任务，或补充要求…</span>
+                <span>→</span>
+              </div>
+            </section>
+
+            <aside class="app-preview">
+              <div class="preview-bar">
+                <div class="app-pane-label" style="margin: 0;"><b>03</b> 结果与检查</div>
+                <span>BROWSER</span>
+              </div>
+              <div class="preview-address">preview://项目简报 · 当前草稿</div>
+              <div class="preview-document">
+                <div class="doc-kicker">PROJECT BRIEF / DRAFT 01</div>
+                <h3></h3>
+                <div class="doc-meta"><i></i><i></i><i></i></div>
+                <div class="doc-section"><b></b><div class="doc-lines"><i></i><i></i><i></i></div></div>
+                <div class="doc-section"><b></b><div class="doc-lines"><i></i><i></i><i></i></div></div>
+                <div class="doc-section"><b></b><div class="doc-lines"><i></i><i></i><i></i></div></div>
+                <div class="doc-section"><b></b><div class="doc-lines"><i></i><i></i><i></i></div></div>
+              </div>
+              <div class="preview-check">打开源文件核对</div>
+            </aside>
+          </div>
+        </div>
+
+        <div class="component-strip">
+          <span>模型</span><span>上下文</span><span>工具</span><span>Skill</span><span>工作目录 / 权限 / 环境</span>
+        </div>
+
+        <div class="speaker-notes" hidden>现在切到实际界面。这里先用界面示意图带大家认位置，现场再切到 DeepSeek Harness。
+
+最左边是项目和会话，中间是对话栏，右边是项目内的浏览器。
+
+注意看几个信号：输入区交给我们写要求，中间的行动记录告诉我们 Agent 读到了什么、调用了什么工具，右边的结果可以打开检查。顶部或项目区能找到工作目录。Skill 会在需要时被加载。模型、工具、权限等配置，则决定了它这次能怎么做。
+
+这些组件后面会通过实验展开。这里先建立一张地图。</div>
+      </section>
+
+      <!-- 07 -->
+      <section class="slide slide--accent pivot-slide" data-title="工具变强了，结果不会自动变好" data-section="QUESTION 02">
+        <div class="pivot-copy">
+          <div class="pivot-kicker" data-reveal>问题 02 / 有效委托</div>
+          <h2 class="display pivot-title" data-reveal data-delay="1">工具变强了。<br>结果，<br>不会自动变好。</h2>
+          <p class="pivot-sub" data-reveal data-delay="2">真正决定交付的，是你怎样把工作交给它。</p>
+          <span class="pivot-number" aria-hidden="true">02</span>
+        </div>
+        <div class="pivot-panel" data-reveal data-delay="3">
+          <p>同一句指令，<br>不会自动变成<br><span>同一份好结果。</span></p>
+        </div>
+
+        <div class="speaker-notes" hidden>好，我们知道了 Harness 多了这些功能。那到底怎么利用它们，提高生产力、提高效率，同时保证质量？
+
+先给一个判断：工具变强，并不会自动让结果变好。Harness 让你能做更多操作，也意味着你要更清楚地交代自己想要什么。接下来从最基础的一步开始——把工作说清楚。</div>
+      </section>
+
+      <!-- 08 -->
+      <section class="slide prompt-slide" data-title="先把工作说清楚" data-section="PROMPT ENGINEERING">
+        <div class="slide-head">
+          <span class="kicker">回到工作的起点</span>
+          <span class="slide-section">PROMPT ENGINEERING / HANDOFF</span>
+        </div>
+
+        <div class="prompt-layout">
+          <div>
+            <h2 class="display prompt-title" data-reveal>先把工作<br>说清楚，<br><em>再让 Agent 开始。</em></h2>
+            <p class="prompt-lede" data-reveal data-delay="1">这项工作的来龙去脉、要达成什么、有哪些不能违反的要求、最后交付什么——都需要在开始前交代到位。</p>
+            <div class="prompt-claim" data-reveal data-delay="2">Prompt Engineering 不是一句“咒语”，而是一次清楚的交接。</div>
+          </div>
+
+          <article class="brief-paper" data-reveal data-delay="2">
+            <header class="brief-top">
+              <div>
+                <div class="mono-label">TASK HANDOFF SHEET</div>
+                <h3>把一项工作交给 Agent</h3>
+              </div>
+              <span class="brief-stamp">先对齐，再开工</span>
+            </header>
+
+            <div class="brief-row">
+              <div class="brief-field"><span>01</span><strong>背景</strong></div>
+              <div class="brief-detail">这项工作为什么存在？受众是谁？有哪些背景和依赖需要知道？</div>
+            </div>
+            <div class="brief-row">
+              <div class="brief-field"><span>02</span><strong>目标</strong></div>
+              <div class="brief-detail">要解决什么问题，做到什么程度？<b>用可判断的结果描述</b>，而不只是“帮我看看”。</div>
+            </div>
+            <div class="brief-row">
+              <div class="brief-field"><span>03</span><strong>要求</strong></div>
+              <div class="brief-detail">哪些约束不能违反？事实口径、语气、范围、优先级和禁止项是什么？</div>
+            </div>
+            <div class="brief-row">
+              <div class="brief-field"><span>04</span><strong>交付</strong></div>
+              <div class="brief-detail">最后要拿到什么？格式、长度、文件位置和验收标准都尽量提前说清。</div>
+            </div>
+          </article>
+        </div>
+        <div class="brief-note">有成熟方法时，还可以把这些要求整理成可复用的 Skill。</div>
+
+        <div class="speaker-notes" hidden>我们先从最基础的地方开始。
+
+假设手上有一项工作，准备交给 Agent。我们需要先告诉它：这件事情是什么，要达到什么目标，有哪些要求，最后需要交付什么。
+
+背景让 Agent 知道工作的来龙去脉；目标要能判断是否完成；要求把边界和优先级说清楚；交付则要说明格式、长度、文件位置和验收方式。这个过程就是 Prompt Engineering。
+
+如果已经有成熟的工作方法，不需要每次重写一大段 Prompt，还可以把这些方法和注意事项整理下来，后面直接复用。</div>
+      </section>
+
+      <!-- 09 -->
+      <section class="slide difference-slide" data-title="一句许愿与一张交接单" data-section="PROMPT ENGINEERING / CONTRAST">
+        <div class="slide-head">
+          <span class="kicker">同一件工作，两种交代</span>
+          <span class="slide-section">WISH VS BRIEF</span>
+        </div>
+
+        <div class="difference-heading">
+          <h2 class="display difference-title" data-reveal>一句许愿，<br>和一张交接单。</h2>
+          <p class="difference-aside" data-reveal data-delay="1">不用急着比较模型。先看输入里少了什么：每一个没有说清的地方，都会变成 Agent 的一次猜测。</p>
+        </div>
+
+        <div class="difference-grid">
+          <article class="wish-panel" data-reveal data-delay="2">
+            <div class="panel-label">
+              <span>方式 A / 一句话许愿</span>
+              <b>A</b>
+            </div>
+            <p class="wish-quote">“把这份周报整理成项目简报。”</p>
+            <div class="wish-gaps"><b>Agent 需要猜：</b>给谁看？重点是什么？保留哪些信息？多长？怎么算完成？</div>
+          </article>
+
+          <article class="brief-compare" data-reveal data-delay="3">
+            <div class="panel-label">
+              <span>方式 B / 结构化交接</span>
+              <b>B</b>
+            </div>
+            <div class="compare-fields">
+              <div class="compare-field">
+                <strong>目标</strong>
+                <p>给项目负责人看，5 分钟内读完。</p>
+              </div>
+              <div class="compare-field">
+                <strong>背景</strong>
+                <p>项目当前延期，需要重点解释风险与下一步。</p>
+              </div>
+              <div class="compare-field">
+                <strong>要求</strong>
+                <p>不改数字；先风险、后进展；保留 3 条行动项。</p>
+              </div>
+              <div class="compare-field">
+                <strong>交付</strong>
+                <p>1 页简报，标题、风险、进展、行动项四段。</p>
+              </div>
+            </div>
+            <div class="guess-count"><span>少猜</span> 每个字段，都在减少一次来回确认。</div>
+          </article>
+        </div>
+
+        <div class="compare-foot">实验 01 · 看输入差异，也看交付差异</div>
+
+        <div class="speaker-notes" hidden>同样一件工作，我直接用一句话许愿，和我把背景、目标、要求都整理清楚以后再交代，最后出来的东西会有什么区别？
+
+左边这句话听起来很自然，但我们其实没有告诉 Agent：简报给谁看、要突出什么、不能改什么、最后交付成什么样。它不是不能做，而是只能猜。
+
+右边不是把 Prompt 写得更“像 AI”，而是把一次工作交接写完整。目标、背景、要求、交付，每说清一块，就少一次猜测。
+
+另外，如果我们已经有一些比较成熟的工作方法，能不能不每次都重新写一大段 Prompt，而是把它整理下来，后面直接复用？</div>
+      </section>
+
+      <!-- 10 -->
+      <section class="slide experiment-slide" data-title="实验一：不同交代方式" data-section="EXPERIMENT 01">
+        <div class="slide-head">
+          <span class="kicker">接下来，看结果</span>
+          <span class="slide-section">EXPERIMENT 01 / INPUT MATTERS</span>
+        </div>
+        <p class="experiment-index" data-reveal>EXPERIMENT 01 / 2 MODELS × 3 CONDITIONS</p>
+        <h2 class="display experiment-title" data-reveal data-delay="1">换一种交代，<br><em>结果会差在哪？</em></h2>
+        <p class="experiment-sub" data-reveal data-delay="2">同一项任务、同一份原始材料、同一套验收清单。先看输入具体差在哪，再看哪些要求真正落进了交付。</p>
+        <div class="experiment-number" aria-hidden="true">01</div>
+
+        <div class="experiment-options" data-reveal data-delay="3">
+          <article class="experiment-option">
+            <b>CONDITION A</b>
+            <h3>一句话许愿</h3>
+            <p>只提出任务，不补充目标、约束和交付标准。</p>
+          </article>
+          <article class="experiment-option">
+            <b>CONDITION B</b>
+            <h3>结构化 Prompt</h3>
+            <p>完整交代背景、目标、要求、交付与验收。</p>
+          </article>
+          <article class="experiment-option">
+            <b>CONDITION C</b>
+            <h3>短指令 + Skill</h3>
+            <p>把可复用的方法封装起来，少写一段，再做一次。</p>
+          </article>
+        </div>
+
+        <div class="experiment-foot">
+          <span>先观察，再判断：完成度 · 遵循度 · 事实与格式 · 返工成本</span>
+          <span>实验记录</span>
+        </div>
+
+        <div class="speaker-notes" hidden>我们先做第一个实验，看不同的交代方式，对 Agent 最后交付的结果到底有什么影响。
+
+条件 A 是一句话许愿。条件 B 是结构化 Prompt，把背景、目标、要求、交付和验收标准说清。条件 C 用短指令加一份可复用的 Skill，观察封装后的工作方法能不能替代每次重新写一大段。
+
+先不急着下结论。看结果时，不只看“像不像”，还要看完成度、要求遵循、事实和格式、遗漏，以及拿回来以后还要改多少。</div>
+      </section>
+    </div>
+
+    <div class="kbd-hint" id="kbdHint">← → 翻页 · F 全屏 · O 总览 · N 备注</div>
+    <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+    <div class="deck-ui" aria-label="演示控制">
+      <button class="ui-btn" type="button" data-action="prev" aria-label="上一页">←</button>
+      <span class="ui-counter" id="counter">01 / 10</span>
+      <button class="ui-btn" type="button" data-action="next" aria-label="下一页">→</button>
+      <button class="ui-btn" type="button" data-action="overview" aria-label="打开总览">O</button>
+      <button class="ui-btn" type="button" data-action="notes" aria-label="打开演讲备注">N</button>
+      <button class="ui-btn" type="button" data-action="fullscreen" aria-label="进入全屏">F</button>
+    </div>
+
+    <div class="overview" id="overview" aria-hidden="true">
+      <div class="overview-panel">
+        <div class="overview-head">
+          <strong>页面总览</strong>
+          <span>按 O 或 ESC 关闭 · 点击页面跳转</span>
+        </div>
+        <div class="overview-grid" id="overviewGrid"></div>
+      </div>
+    </div>
+
+    <aside class="notes-panel" id="notesPanel" aria-hidden="true" aria-label="演讲备注">
+      <div class="notes-head">
+        <strong>SPEAKER NOTES / 演讲备注</strong>
+        <button type="button" data-action="notes-close" aria-label="关闭演讲备注">×</button>
+      </div>
+      <div class="notes-content" id="notesContent"></div>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      const stage = document.getElementById("stage");
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const counter = document.getElementById("counter");
+      const progressBar = document.getElementById("progressBar");
+      const overview = document.getElementById("overview");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesPanel = document.getElementById("notesPanel");
+      const notesContent = document.getElementById("notesContent");
+      const ui = document.querySelector(".deck-ui");
+
+      let current = 0;
+      let touchStartX = null;
+      let touchStartY = null;
+      let uiTimer = null;
+
+      const pad = (value) => String(value).padStart(2, "0");
+
+      function revealUI() {
+        ui.classList.add("is-visible");
+        window.clearTimeout(uiTimer);
+        uiTimer = window.setTimeout(() => {
+          ui.classList.remove("is-visible");
+        }, 2600);
+      }
+
+      slides.forEach((slide, index) => {
+        const pageCounter = document.createElement("div");
+        pageCounter.className = "page-counter";
+        pageCounter.textContent = pad(index + 1) + " / " + pad(slides.length);
+        slide.appendChild(pageCounter);
+
+        slide.setAttribute("aria-hidden", index === current ? "false" : "true");
+      });
+
+      function buildOverview() {
+        overviewGrid.innerHTML = "";
+        slides.forEach((slide, index) => {
+          const tile = document.createElement("button");
+          tile.type = "button";
+          tile.className = "overview-tile";
+          if (slide.classList.contains("slide--dark") || slide.classList.contains("interface-slide") || slide.classList.contains("experiment-slide")) {
+            tile.classList.add("is-dark");
+          }
+          if (slide.classList.contains("slide--accent")) {
+            tile.classList.add("is-accent");
+          }
+          if (index === current) {
+            tile.classList.add("is-current");
+          }
+          tile.innerHTML = "<b>" + pad(index + 1) + "</b><span>" + slide.dataset.title + "</span>";
+          tile.addEventListener("click", () => {
+            show(index);
+            closeOverview();
+          });
+          overviewGrid.appendChild(tile);
+        });
+      }
+
+      function updateNotes() {
+        const note = slides[current].querySelector(".speaker-notes");
+        notesContent.textContent = note ? note.textContent.trim() : "这一页没有备注。";
+      }
+
+      function show(index, updateHash = true) {
+        if (index < 0 || index >= slides.length || index === current) {
+          if (index === current) {
+            updateNotes();
+          }
+          return;
+        }
+
+        const previous = slides[current];
+        previous.classList.remove("is-active");
+        previous.classList.add("is-past");
+        previous.setAttribute("aria-hidden", "true");
+
+        current = index;
+        const nextSlide = slides[current];
+        nextSlide.classList.remove("is-past");
+        nextSlide.classList.add("is-active");
+        nextSlide.setAttribute("aria-hidden", "false");
+
+        counter.textContent = pad(current + 1) + " / " + pad(slides.length);
+        progressBar.style.width = (((current + 1) / slides.length) * 100) + "%";
+        updateNotes();
+        buildOverview();
+
+        if (updateHash && !overview.classList.contains("is-open")) {
+          history.replaceState(null, "", "#slide-" + (current + 1));
+        }
+      }
+
+      function next() {
+        if (current < slides.length - 1) show(current + 1);
+      }
+
+      function prev() {
+        if (current > 0) show(current - 1);
+      }
+
+      function fitStage() {
+        const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+        stage.style.transform = "translate(-50%, -50%) scale(" + scale + ")";
+      }
+
+      function openOverview() {
+        buildOverview();
+        overview.classList.add("is-open");
+        overview.setAttribute("aria-hidden", "false");
+      }
+
+      function closeOverview() {
+        overview.classList.remove("is-open");
+        overview.setAttribute("aria-hidden", "true");
+      }
+
+      function toggleOverview() {
+        if (overview.classList.contains("is-open")) {
+          closeOverview();
+        } else {
+          openOverview();
+        }
+      }
+
+      function toggleNotes() {
+        const isOpen = notesPanel.classList.toggle("is-open");
+        notesPanel.setAttribute("aria-hidden", isOpen ? "false" : "true");
+        if (isOpen) updateNotes();
+      }
+
+      function closeNotes() {
+        notesPanel.classList.remove("is-open");
+        notesPanel.setAttribute("aria-hidden", "true");
+      }
+
+      async function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+          } else {
+            await document.exitFullscreen();
+          }
+        } catch (error) {
+          // Browsers may block fullscreen outside a direct user gesture.
+        }
+      }
+
+      function handleAction(action) {
+        if (action === "prev") prev();
+        if (action === "next") next();
+        if (action === "overview") toggleOverview();
+        if (action === "notes") toggleNotes();
+        if (action === "notes-close") closeNotes();
+        if (action === "fullscreen") toggleFullscreen();
+      }
+
+      ui.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-action]");
+        if (button) handleAction(button.dataset.action);
+      });
+
+      notesPanel.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-action]");
+        if (button) handleAction(button.dataset.action);
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.target.matches("input, textarea, select")) return;
+
+        if (event.key === "Escape") {
+          closeOverview();
+          closeNotes();
+          return;
+        }
+
+        if (event.key === "n" || event.key === "N") {
+          event.preventDefault();
+          toggleNotes();
+          return;
+        }
+
+        if (event.key === "o" || event.key === "O") {
+          event.preventDefault();
+          toggleOverview();
+          return;
+        }
+
+        if (event.key === "f" || event.key === "F") {
+          event.preventDefault();
+          toggleFullscreen();
+          return;
+        }
+
+        if (overview.classList.contains("is-open")) return;
+
+        if (event.key === "ArrowRight" || event.key === "ArrowDown" || event.key === "PageDown" || event.key === " ") {
+          event.preventDefault();
+          next();
+        }
+
+        if (event.key === "ArrowLeft" || event.key === "ArrowUp" || event.key === "PageUp") {
+          event.preventDefault();
+          prev();
+        }
+
+        if (event.key === "Home") {
+          event.preventDefault();
+          show(0);
+        }
+
+        if (event.key === "End") {
+          event.preventDefault();
+          show(slides.length - 1);
+        }
+      });
+
+      stage.addEventListener("touchstart", (event) => {
+        const touch = event.changedTouches[0];
+        touchStartX = touch.clientX;
+        touchStartY = touch.clientY;
+      }, { passive: true });
+
+      stage.addEventListener("touchend", (event) => {
+        if (touchStartX === null) return;
+        const touch = event.changedTouches[0];
+        const dx = touch.clientX - touchStartX;
+        const dy = touch.clientY - touchStartY;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+          dx < 0 ? next() : prev();
+        }
+        touchStartX = null;
+        touchStartY = null;
+      }, { passive: true });
+
+      window.addEventListener("resize", fitStage);
+      window.addEventListener("pointermove", revealUI, { passive: true });
+      window.addEventListener("pointerdown", revealUI, { passive: true });
+      window.addEventListener("hashchange", () => {
+        const match = location.hash.match(/slide-(\d+)/);
+        if (match) {
+          const index = Number(match[1]) - 1;
+          if (index >= 0 && index < slides.length) show(index, false);
+        }
+      });
+
+      const initialMatch = location.hash.match(/slide-(\d+)/);
+      if (initialMatch) {
+        const initialIndex = Math.min(Math.max(Number(initialMatch[1]) - 1, 0), slides.length - 1);
+        if (initialIndex !== current) {
+          slides[current].classList.remove("is-active");
+          slides[current].classList.add("is-past");
+          slides[current].setAttribute("aria-hidden", "true");
+          current = initialIndex;
+          slides[current].classList.remove("is-past");
+          slides[current].classList.add("is-active");
+          slides[current].setAttribute("aria-hidden", "false");
+        }
+      }
+
+      counter.textContent = pad(current + 1) + " / " + pad(slides.length);
+      progressBar.style.width = (((current + 1) / slides.length) * 100) + "%";
+      updateNotes();
+      buildOverview();
+      fitStage();
+      revealUI();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,3733 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Agent 使用：从入门到进阶</title>
+  <style>
+    :root {
+      --paper: #ffffff;
+      --paper-soft: #f5f6f8;
+      --paper-warm: #faf9f7;
+      --ink: #15161a;
+      --ink-soft: #4f5564;
+      --muted: #7a8190;
+      --line: #d9dde5;
+      --line-dark: #bfc5d1;
+      --navy: #111833;
+      --navy-2: #1a2244;
+      --navy-3: #27305a;
+      --red: #c91635;
+      --red-2: #a90f29;
+      --red-soft: #fff0f3;
+      --blue: #335fbe;
+      --blue-soft: #edf3ff;
+      --teal: #008c80;
+      --teal-soft: #eaf8f5;
+      --gold: #bd7b19;
+      --gold-soft: #fff6e7;
+      --sans: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
+      --display: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+      --mono: "Bahnschrift", "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      background: #0b0c10;
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+    }
+
+    .svg-defs {
+      position: absolute;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+    }
+
+    .ico {
+      width: 48px;
+      height: 48px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .deck {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    #stage {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--paper);
+      box-shadow: 0 26px 80px rgba(0, 0, 0, 0.34);
+      transform-origin: center center;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--paper);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: scale(1.006);
+      transition: opacity 220ms ease, transform 260ms ease, visibility 220ms;
+    }
+
+    .slide::before {
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      z-index: 40;
+      height: 4px;
+      background: var(--red);
+      content: "";
+    }
+
+    .slide.is-active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    .slide.is-past {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .slide--dark {
+      color: #ffffff;
+      background: var(--navy);
+    }
+
+    .topbar {
+      position: absolute;
+      top: 33px;
+      right: 92px;
+      left: 92px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      height: 48px;
+      gap: 18px;
+      pointer-events: none;
+    }
+
+    .brand-mark {
+      position: relative;
+      width: 25px;
+      height: 25px;
+      flex: 0 0 25px;
+      background: var(--red);
+    }
+
+    .brand-mark::before {
+      position: absolute;
+      inset: 6px;
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      content: "";
+    }
+
+    .brand-name {
+      margin: 0;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      white-space: nowrap;
+    }
+
+    .top-separator {
+      width: 1px;
+      height: 18px;
+      margin: 0 4px 0 6px;
+      background: var(--line);
+    }
+
+    .section-tag {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink-soft);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .section-tag::before {
+      width: 22px;
+      height: 5px;
+      background: var(--red);
+      content: "";
+    }
+
+    .page-counter {
+      position: absolute;
+      top: 42px;
+      right: 92px;
+      z-index: 30;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      pointer-events: none;
+    }
+
+    .slide-footer {
+      position: absolute;
+      right: 92px;
+      bottom: 31px;
+      left: 92px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 13px;
+      border-top: 1px solid rgba(21, 22, 26, 0.13);
+      color: #8a909c;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+    }
+
+    .slide-footer span:last-child {
+      text-align: right;
+    }
+
+    .slide--dark .brand-name,
+    .slide--dark .brandmark {
+      color: #ffffff;
+    }
+
+    .slide--dark .top-separator {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .slide--dark .section-tag {
+      color: rgba(255, 255, 255, 0.58);
+    }
+
+    .slide--dark .page-counter {
+      color: rgba(255, 255, 255, 0.46);
+    }
+
+    .slide--dark .slide-footer {
+      border-top-color: rgba(255, 255, 255, 0.15);
+      color: rgba(255, 255, 255, 0.42);
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 21px;
+      color: var(--red);
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 28px;
+      height: 5px;
+      background: currentColor;
+      content: "";
+    }
+
+    .slide-title {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: 61px;
+      font-weight: 700;
+      letter-spacing: -2.4px;
+      line-height: 1.2;
+    }
+
+    .slide-title em {
+      color: var(--red);
+      font-style: normal;
+    }
+
+    .slide-subtitle {
+      max-width: 1220px;
+      margin: 19px 0 0;
+      color: var(--ink-soft);
+      font-size: 24px;
+      font-weight: 400;
+      letter-spacing: -0.2px;
+      line-height: 1.62;
+    }
+
+    .content-top {
+      position: absolute;
+      top: 132px;
+      right: 92px;
+      left: 92px;
+      z-index: 10;
+    }
+
+    .sub-label {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.7px;
+      text-transform: uppercase;
+    }
+
+    .speaker-notes {
+      display: none;
+    }
+
+    /* Cover */
+    .cover-slide {
+      background:
+        radial-gradient(circle at 78% 34%, rgba(62, 73, 123, 0.36), transparent 37%),
+        linear-gradient(117deg, #0d132b 0%, #121a38 56%, #0b1023 100%);
+    }
+
+    .cover-slide::after {
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(116deg, transparent 0, transparent 142px, rgba(255, 255, 255, 0.032) 143px, transparent 144px),
+        linear-gradient(90deg, transparent 0, rgba(5, 9, 23, 0.28) 100%);
+      content: "";
+      pointer-events: none;
+    }
+
+    .cover-slide .topbar,
+    .cover-slide .slide-footer,
+    .cover-slide .cover-copy,
+    .cover-slide .cover-meta,
+    .cover-slide .cover-art,
+    .cover-slide .cover-side-label {
+      z-index: 3;
+    }
+
+    .cover-slide .topbar {
+      top: 39px;
+    }
+
+    .cover-copy {
+      position: absolute;
+      top: 235px;
+      left: 112px;
+      width: 1100px;
+    }
+
+    .cover-eyebrow {
+      margin: 0 0 34px;
+      color: #d4d8e5;
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 4.8px;
+    }
+
+    .cover-copy h1 {
+      margin: 0;
+      color: #ffffff;
+      font-family: var(--display);
+      font-size: 124px;
+      font-weight: 700;
+      letter-spacing: -6px;
+      line-height: 1.02;
+    }
+
+    .cover-copy h1 em {
+      color: var(--red);
+      font-style: normal;
+    }
+
+    .cover-rule {
+      width: 166px;
+      height: 7px;
+      margin: 39px 0 31px;
+      background: var(--red);
+    }
+
+    .cover-sub {
+      max-width: 940px;
+      margin: 0;
+      color: rgba(255, 255, 255, 0.76);
+      font-size: 27px;
+      font-weight: 400;
+      letter-spacing: 0.4px;
+      line-height: 1.7;
+    }
+
+    .cover-meta {
+      position: absolute;
+      bottom: 92px;
+      left: 112px;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      color: rgba(255, 255, 255, 0.64);
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .cover-meta span {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .cover-meta span + span::before {
+      width: 1px;
+      height: 18px;
+      margin-right: 13px;
+      background: rgba(255, 255, 255, 0.2);
+      content: "";
+    }
+
+    .cover-art {
+      position: absolute;
+      top: 133px;
+      right: 67px;
+      width: 670px;
+      height: 670px;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .cover-art svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .cover-side-label {
+      position: absolute;
+      top: 365px;
+      right: 43px;
+      color: rgba(255, 255, 255, 0.42);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 2px;
+      writing-mode: vertical-rl;
+      text-transform: uppercase;
+    }
+
+    .cover-slide .slide-footer {
+      bottom: 29px;
+    }
+
+    /* Section dividers */
+    .section-slide {
+      background:
+        radial-gradient(circle at 78% 50%, rgba(54, 64, 108, 0.4), transparent 36%),
+        linear-gradient(112deg, #0d132b 0%, #121a38 68%, #0b1023 100%);
+    }
+
+    .section-slide::after {
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(115deg, transparent 0, transparent 170px, rgba(255, 255, 255, 0.045) 171px, transparent 172px),
+        linear-gradient(90deg, transparent 0, rgba(5, 9, 23, 0.35) 100%);
+      content: "";
+      pointer-events: none;
+    }
+
+    .section-slide .topbar,
+    .section-slide .slide-footer,
+    .section-slide .section-copy,
+    .section-slide .section-number,
+    .section-slide .section-rail {
+      z-index: 3;
+    }
+
+    .section-slide .topbar {
+      top: 38px;
+    }
+
+    .section-copy {
+      position: absolute;
+      top: 300px;
+      left: 111px;
+      width: 1180px;
+    }
+
+    .section-kicker {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin: 0 0 28px;
+      color: #f2f3f7;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+    }
+
+    .section-kicker::before {
+      width: 39px;
+      height: 6px;
+      background: var(--red);
+      content: "";
+    }
+
+    .section-copy h2 {
+      max-width: 1100px;
+      margin: 0;
+      color: #ffffff;
+      font-family: var(--display);
+      font-size: 108px;
+      font-weight: 700;
+      letter-spacing: -5px;
+      line-height: 1.1;
+    }
+
+    .section-copy h2 em {
+      color: var(--red);
+      font-style: normal;
+    }
+
+    .section-copy p {
+      max-width: 980px;
+      margin: 34px 0 0;
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 27px;
+      line-height: 1.65;
+    }
+
+    .section-number {
+      position: absolute;
+      right: 67px;
+      bottom: 60px;
+      color: rgba(172, 25, 52, 0.44);
+      font-family: var(--mono);
+      font-size: 470px;
+      font-weight: 700;
+      letter-spacing: -30px;
+      line-height: 0.8;
+      pointer-events: none;
+    }
+
+    .section-rail {
+      position: absolute;
+      top: 235px;
+      left: 112px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      color: rgba(255, 255, 255, 0.46);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 1.7px;
+      text-transform: uppercase;
+    }
+
+    .section-rail::before {
+      display: block;
+      width: 1px;
+      height: 48px;
+      background: var(--red);
+      content: "";
+    }
+
+    /* Timeline */
+    .timeline .content-top {
+      top: 122px;
+    }
+
+    .timeline-title-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 80px;
+    }
+
+    .timeline-note {
+      width: 360px;
+      padding: 17px 0 0 22px;
+      border-top: 2px solid var(--red);
+      color: var(--ink-soft);
+      font-size: 17px;
+      line-height: 1.55;
+    }
+
+    .timeline-note strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 1.2px;
+    }
+
+    .timeline-track {
+      position: absolute;
+      top: 420px;
+      right: 92px;
+      left: 92px;
+      height: 360px;
+    }
+
+    .timeline-line {
+      position: absolute;
+      top: 55px;
+      right: 156px;
+      left: 156px;
+      height: 1px;
+      border-top: 1px dashed #b9c0cc;
+    }
+
+    .timeline-line::after {
+      position: absolute;
+      top: -6px;
+      right: -2px;
+      width: 11px;
+      height: 11px;
+      border-top: 2px solid var(--red);
+      border-right: 2px solid var(--red);
+      content: "";
+      transform: rotate(45deg);
+    }
+
+    .timeline-grid {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 45px;
+    }
+
+    .milestone {
+      position: relative;
+      min-width: 0;
+      padding-top: 83px;
+    }
+
+    .milestone-dot {
+      position: absolute;
+      top: 45px;
+      left: 36px;
+      z-index: 2;
+      width: 22px;
+      height: 22px;
+      border: 6px solid var(--paper);
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 0 1px rgba(201, 22, 53, 0.3);
+    }
+
+    .milestone-card {
+      position: relative;
+      height: 252px;
+      padding: 31px 34px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+    }
+
+    .milestone-card::after {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 34%;
+      height: 5px;
+      background: var(--red);
+      content: "";
+    }
+
+    .milestone:nth-child(2) .milestone-card::after {
+      background: var(--blue);
+    }
+
+    .milestone:nth-child(3) .milestone-card::after {
+      background: var(--teal);
+    }
+
+    .milestone-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .milestone-year {
+      color: var(--red);
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+
+    .milestone:nth-child(2) .milestone-year {
+      color: var(--blue);
+    }
+
+    .milestone:nth-child(3) .milestone-year {
+      color: var(--teal);
+    }
+
+    .milestone-icon {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      color: var(--red);
+      background: var(--red-soft);
+    }
+
+    .milestone:nth-child(2) .milestone-icon {
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .milestone:nth-child(3) .milestone-icon {
+      color: var(--teal);
+      background: var(--teal-soft);
+    }
+
+    .milestone-icon .ico {
+      width: 25px;
+      height: 25px;
+    }
+
+    .milestone h3 {
+      margin: 0 0 9px;
+      color: var(--ink);
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.8px;
+      line-height: 1.22;
+    }
+
+    .milestone p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 19px;
+      line-height: 1.58;
+    }
+
+    .timeline-insight {
+      position: absolute;
+      right: 92px;
+      bottom: 99px;
+      left: 92px;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      min-height: 88px;
+      padding: 22px 30px;
+      border-left: 6px solid var(--red);
+      background: var(--red-soft);
+    }
+
+    .insight-label {
+      flex: 0 0 auto;
+      color: var(--red);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+    }
+
+    .timeline-insight p {
+      margin: 0;
+      color: var(--ink);
+      font-size: 23px;
+      font-weight: 500;
+      letter-spacing: -0.3px;
+    }
+
+    /* Two questions */
+    .questions .content-top {
+      top: 128px;
+    }
+
+    .questions-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 90px;
+    }
+
+    .questions-aside {
+      width: 360px;
+      margin-top: 20px;
+      padding-left: 20px;
+      border-left: 2px solid var(--red);
+      color: var(--ink-soft);
+      font-size: 18px;
+      line-height: 1.6;
+    }
+
+    .question-stack {
+      position: absolute;
+      top: 355px;
+      right: 92px;
+      left: 92px;
+      display: grid;
+      gap: 24px;
+    }
+
+    .question-band {
+      display: grid;
+      grid-template-columns: 138px minmax(0, 1fr) 290px;
+      align-items: center;
+      min-height: 230px;
+      padding: 37px 48px;
+    }
+
+    .question-band--navy {
+      background: var(--navy);
+      color: #ffffff;
+    }
+
+    .question-band--red {
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    .question-no {
+      color: rgba(255, 255, 255, 0.28);
+      font-family: var(--mono);
+      font-size: 78px;
+      font-weight: 700;
+      letter-spacing: -4px;
+      line-height: 1;
+    }
+
+    .question-band--red .question-no {
+      color: rgba(255, 255, 255, 0.36);
+    }
+
+    .question-main .micro {
+      margin-bottom: 10px;
+      color: rgba(255, 255, 255, 0.58);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+    }
+
+    .question-main h3 {
+      margin: 0;
+      color: #ffffff;
+      font-size: 43px;
+      font-weight: 700;
+      letter-spacing: -1.5px;
+      line-height: 1.32;
+    }
+
+    .question-side {
+      justify-self: end;
+      max-width: 245px;
+      padding: 16px 0 15px 21px;
+      border-left: 1px solid rgba(255, 255, 255, 0.3);
+      color: rgba(255, 255, 255, 0.76);
+      font-size: 17px;
+      line-height: 1.55;
+    }
+
+    .question-side strong {
+      display: block;
+      margin-bottom: 7px;
+      color: #ffffff;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+
+    .questions-footnote {
+      position: absolute;
+      right: 92px;
+      bottom: 100px;
+      left: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 15px;
+      letter-spacing: 0.2px;
+    }
+
+    .questions-footnote strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Comparison */
+    .compare-summary {
+      position: absolute;
+      top: 315px;
+      right: 92px;
+      left: 92px;
+      display: flex;
+      align-items: center;
+      gap: 25px;
+      min-height: 75px;
+      padding: 18px 27px;
+      background: var(--red-soft);
+    }
+
+    .compare-summary::before {
+      width: 4px;
+      height: 34px;
+      flex: 0 0 4px;
+      background: var(--red);
+      content: "";
+    }
+
+    .compare-summary p {
+      margin: 0;
+      color: var(--ink);
+      font-size: 22px;
+      line-height: 1.45;
+    }
+
+    .compare-summary p strong {
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    .compare-grid {
+      position: absolute;
+      top: 418px;
+      right: 92px;
+      left: 92px;
+      display: grid;
+      grid-template-columns: 0.86fr 1.14fr;
+      gap: 26px;
+    }
+
+    .compare-card {
+      min-height: 432px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+    }
+
+    .compare-card--web {
+      border-top: 6px solid #8f98a7;
+      background: #f4f5f7;
+    }
+
+    .compare-card--desktop {
+      border-top: 6px solid var(--red);
+      box-shadow: 0 26px 55px rgba(18, 24, 51, 0.11);
+    }
+
+    .compare-head {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      padding: 31px 35px 25px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .compare-icon {
+      display: grid;
+      width: 62px;
+      height: 62px;
+      flex: 0 0 62px;
+      place-items: center;
+      background: #e6e9ee;
+      color: #677183;
+    }
+
+    .compare-card--desktop .compare-icon {
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    .compare-icon .ico {
+      width: 32px;
+      height: 32px;
+    }
+
+    .compare-head h3 {
+      margin: 0 0 2px;
+      color: var(--ink);
+      font-size: 31px;
+      font-weight: 700;
+      letter-spacing: -1px;
+    }
+
+    .compare-head p {
+      margin: 0;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+
+    .compare-rows {
+      padding: 5px 35px 15px;
+    }
+
+    .compare-row {
+      display: grid;
+      grid-template-columns: 104px minmax(0, 1fr);
+      gap: 20px;
+      padding: 19px 0;
+      border-bottom: 1px solid rgba(21, 22, 26, 0.09);
+    }
+
+    .compare-row:last-child {
+      border-bottom: 0;
+    }
+
+    .compare-row dt {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .compare-row dd {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 20px;
+      line-height: 1.5;
+    }
+
+    .compare-card--desktop .compare-row dd {
+      color: var(--ink);
+    }
+
+    .compare-conclusion {
+      position: absolute;
+      top: 884px;
+      right: 92px;
+      left: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 30px;
+      min-height: 77px;
+      padding: 0 25px 0 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .compare-conclusion .tag {
+      align-self: stretch;
+      display: flex;
+      align-items: center;
+      padding: 0 23px;
+      background: var(--navy);
+      color: #ffffff;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+    }
+
+    .compare-conclusion p {
+      margin: 0;
+      color: var(--ink);
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.4px;
+    }
+
+    .compare-conclusion p span {
+      color: var(--red);
+    }
+
+    /* Harness components */
+    .components .content-top {
+      top: 126px;
+    }
+
+    .components-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 65px;
+    }
+
+    .component-formula {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      min-width: 650px;
+      min-height: 72px;
+      padding: 0 28px;
+      background: var(--navy);
+      color: #ffffff;
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+
+    .component-formula b {
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    .component-formula i {
+      color: rgba(255, 255, 255, 0.45);
+      font-style: normal;
+    }
+
+    .component-grid {
+      position: absolute;
+      top: 447px;
+      right: 92px;
+      left: 92px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 18px;
+    }
+
+    .component-card {
+      position: relative;
+      min-height: 424px;
+      padding: 28px 25px 26px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+    }
+
+    .component-card::before {
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      height: 5px;
+      background: var(--navy);
+      content: "";
+    }
+
+    .component-card:nth-child(2)::before {
+      background: var(--blue);
+    }
+
+    .component-card:nth-child(3)::before {
+      background: var(--teal);
+    }
+
+    .component-card:nth-child(4)::before {
+      background: var(--red);
+    }
+
+    .component-card:nth-child(5)::before {
+      background: #8b6a37;
+    }
+
+    .component-num {
+      position: absolute;
+      top: 26px;
+      right: 23px;
+      color: #c5cad4;
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .component-icon {
+      display: grid;
+      width: 64px;
+      height: 64px;
+      margin-bottom: 38px;
+      place-items: center;
+      color: var(--navy);
+      background: #f0f2f6;
+    }
+
+    .component-card:nth-child(2) .component-icon {
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .component-card:nth-child(3) .component-icon {
+      color: var(--teal);
+      background: var(--teal-soft);
+    }
+
+    .component-card:nth-child(4) .component-icon {
+      color: var(--red);
+      background: var(--red-soft);
+    }
+
+    .component-card:nth-child(5) .component-icon {
+      color: #8b6a37;
+      background: var(--gold-soft);
+    }
+
+    .component-icon .ico {
+      width: 35px;
+      height: 35px;
+    }
+
+    .component-card h3 {
+      margin: 0 0 4px;
+      color: var(--ink);
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.8px;
+    }
+
+    .component-card .en {
+      margin: 0 0 17px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.25px;
+      text-transform: uppercase;
+    }
+
+    .component-card p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 18px;
+      line-height: 1.62;
+    }
+
+    .component-card p strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .component-action {
+      position: absolute;
+      right: 25px;
+      bottom: 25px;
+      left: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid #e5e8ed;
+    }
+
+    .component-action span {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .component-action strong {
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+    }
+
+    .components-note {
+      position: absolute;
+      right: 92px;
+      bottom: 101px;
+      left: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .components-note strong {
+      color: var(--red);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    /* Harness interface */
+    .interface .content-top {
+      top: 118px;
+    }
+
+    .interface-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 50px;
+    }
+
+    .interface-note {
+      width: 335px;
+      padding-left: 18px;
+      border-left: 2px solid var(--red);
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    .mockup {
+      position: absolute;
+      top: 311px;
+      right: 92px;
+      left: 92px;
+      height: 614px;
+      border: 1px solid #aeb5c2;
+      background: #ffffff;
+      box-shadow: 0 25px 54px rgba(17, 24, 51, 0.12);
+    }
+
+    .mock-windowbar {
+      display: flex;
+      align-items: center;
+      height: 49px;
+      padding: 0 19px;
+      background: var(--navy);
+      color: rgba(255, 255, 255, 0.64);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 7px;
+      margin-right: 22px;
+    }
+
+    .window-dots i {
+      display: block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .window-dots i:first-child {
+      background: var(--red);
+    }
+
+    .mock-windowbar span:last-child {
+      margin-left: auto;
+      color: rgba(255, 255, 255, 0.35);
+    }
+
+    .mock-grid {
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr) 425px;
+      height: 565px;
+    }
+
+    .mock-sidebar {
+      padding: 22px 18px;
+      border-right: 1px solid var(--line);
+      background: #f4f5f7;
+    }
+
+    .panel-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 17px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .panel-kicker b {
+      color: var(--red);
+      font-size: 14px;
+      font-weight: 400;
+    }
+
+    .project-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-height: 43px;
+      padding: 0 11px;
+      color: var(--ink-soft);
+      font-size: 12px;
+    }
+
+    .project-item.is-current {
+      margin: 0 -3px;
+      border-left: 3px solid var(--red);
+      background: #ffffff;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .project-item .folder-dot {
+      width: 8px;
+      height: 8px;
+      border: 1px solid #9ba3b1;
+      background: #ffffff;
+    }
+
+    .project-item.is-current .folder-dot {
+      border-color: var(--red);
+      background: var(--red);
+    }
+
+    .session-rule {
+      height: 1px;
+      margin: 15px 0 14px;
+      background: var(--line);
+    }
+
+    .session-line {
+      height: 8px;
+      margin: 15px 10px;
+      background: #e0e4eb;
+    }
+
+    .session-line.short {
+      width: 62%;
+      background: #e9ecf1;
+    }
+
+    .mock-chat {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      background: #ffffff;
+    }
+
+    .chat-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 52px;
+      padding: 0 23px;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink-soft);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+    }
+
+    .chat-toolbar em {
+      color: var(--red);
+      font-style: normal;
+      font-weight: 600;
+    }
+
+    .chat-body {
+      flex: 1;
+      padding: 26px 29px 20px;
+    }
+
+    .message {
+      max-width: 82%;
+      margin-bottom: 18px;
+      padding: 15px 17px;
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .message--user {
+      margin-left: auto;
+      background: var(--navy);
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .message--agent {
+      border: 1px solid #e0e4eb;
+      background: #f8f9fb;
+      color: var(--ink-soft);
+    }
+
+    .message-meta {
+      margin-bottom: 7px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .message--agent .message-meta {
+      color: var(--red);
+    }
+
+    .agent-step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 0;
+      color: var(--ink-soft);
+      font-size: 11px;
+    }
+
+    .agent-step i {
+      display: block;
+      width: 7px;
+      height: 7px;
+      border: 1px solid var(--teal);
+      background: var(--teal-soft);
+    }
+
+    .input-shell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 54px;
+      margin: 0 22px 17px;
+      padding: 0 15px;
+      border: 1px solid #cfd5df;
+      background: #ffffff;
+    }
+
+    .input-line {
+      width: 48%;
+      height: 7px;
+      background: #e0e4eb;
+    }
+
+    .input-send {
+      display: grid;
+      width: 27px;
+      height: 27px;
+      margin-left: auto;
+      place-items: center;
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    .input-send .ico {
+      width: 14px;
+      height: 14px;
+    }
+
+    .mock-browser {
+      border-left: 1px solid var(--line);
+      background: #f7f8fa;
+    }
+
+    .browser-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      height: 52px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+    }
+
+    .browser-toolbar .browser-dots {
+      display: flex;
+      gap: 5px;
+    }
+
+    .browser-toolbar .browser-dots i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #c1c7d1;
+    }
+
+    .browser-window {
+      margin: 23px 20px 0;
+      padding: 26px 23px;
+      min-height: 355px;
+      border: 1px solid #d9dee6;
+      background: #ffffff;
+    }
+
+    .browser-window .url {
+      height: 8px;
+      margin-bottom: 24px;
+      background: #edf0f4;
+    }
+
+    .browser-window .page-eyebrow {
+      width: 54px;
+      height: 5px;
+      margin-bottom: 13px;
+      background: var(--red);
+    }
+
+    .browser-window .page-heading {
+      width: 78%;
+      height: 18px;
+      margin-bottom: 12px;
+      background: var(--navy);
+    }
+
+    .browser-window .page-subheading {
+      width: 48%;
+      height: 9px;
+      margin-bottom: 26px;
+      background: #dce1e8;
+    }
+
+    .browser-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+      margin-bottom: 11px;
+    }
+
+    .browser-block {
+      height: 55px;
+      border: 1px solid #e1e5eb;
+      background: #f7f8fa;
+    }
+
+    .browser-lines {
+      height: 6px;
+      margin: 9px 0;
+      background: #e4e8ee;
+    }
+
+    .browser-lines.short {
+      width: 65%;
+    }
+
+    .hotspot {
+      position: absolute;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 11px;
+      border: 1px solid #d1d6df;
+      background: #ffffff;
+      box-shadow: 0 8px 18px rgba(17, 24, 51, 0.09);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .hotspot b {
+      display: grid;
+      width: 18px;
+      height: 18px;
+      place-items: center;
+      background: var(--red);
+      color: #ffffff;
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+    }
+
+    .hotspot--one {
+      top: 79px;
+      left: 14px;
+    }
+
+    .hotspot--two {
+      top: 63px;
+      left: 1100px;
+    }
+
+    .hotspot--three {
+      top: 108px;
+      left: 324px;
+    }
+
+    .hotspot--four {
+      right: 418px;
+      bottom: 22px;
+    }
+
+    .hotspot--five {
+      right: 17px;
+      top: 108px;
+    }
+
+    .interface-caption {
+      position: absolute;
+      right: 92px;
+      bottom: 99px;
+      color: var(--muted);
+      font-size: 14px;
+      letter-spacing: 0.2px;
+    }
+
+    /* Prompt four elements */
+    .prompt-elements .content-top {
+      top: 126px;
+    }
+
+    .prompt-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 75px;
+    }
+
+    .prompt-side-note {
+      width: 360px;
+      margin-bottom: 6px;
+      color: var(--ink-soft);
+      font-size: 18px;
+      line-height: 1.58;
+    }
+
+    .prompt-side-note strong {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--red);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+    }
+
+    .prompt-grid {
+      position: absolute;
+      top: 344px;
+      right: 92px;
+      left: 92px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 23px;
+    }
+
+    .prompt-card {
+      position: relative;
+      min-height: 410px;
+      padding: 30px 28px 27px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+    }
+
+    .prompt-card::before {
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      height: 5px;
+      background: var(--navy);
+      content: "";
+    }
+
+    .prompt-card:nth-child(2)::before {
+      background: var(--red);
+    }
+
+    .prompt-card:nth-child(3)::before {
+      background: var(--blue);
+    }
+
+    .prompt-card:nth-child(4)::before {
+      background: var(--teal);
+    }
+
+    .prompt-card .step-no {
+      position: absolute;
+      top: 21px;
+      right: 24px;
+      color: #d9dde5;
+      font-family: var(--mono);
+      font-size: 54px;
+      font-weight: 700;
+      letter-spacing: -3px;
+      line-height: 1;
+    }
+
+    .prompt-icon {
+      display: grid;
+      width: 62px;
+      height: 62px;
+      margin-bottom: 72px;
+      place-items: center;
+      color: var(--navy);
+      background: #edf0f4;
+    }
+
+    .prompt-card:nth-child(2) .prompt-icon {
+      color: var(--red);
+      background: var(--red-soft);
+    }
+
+    .prompt-card:nth-child(3) .prompt-icon {
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .prompt-card:nth-child(4) .prompt-icon {
+      color: var(--teal);
+      background: var(--teal-soft);
+    }
+
+    .prompt-icon .ico {
+      width: 34px;
+      height: 34px;
+    }
+
+    .prompt-card .en {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .prompt-card h3 {
+      margin: 0 0 14px;
+      color: var(--ink);
+      font-size: 31px;
+      font-weight: 700;
+      letter-spacing: -0.8px;
+    }
+
+    .prompt-card p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 19px;
+      line-height: 1.6;
+    }
+
+    .prompt-statement {
+      position: absolute;
+      right: 92px;
+      bottom: 101px;
+      left: 92px;
+      display: flex;
+      align-items: center;
+      gap: 27px;
+      min-height: 101px;
+      padding: 22px 30px;
+      background: var(--navy);
+      color: #ffffff;
+    }
+
+    .prompt-statement::before {
+      width: 4px;
+      height: 46px;
+      flex: 0 0 4px;
+      background: var(--red);
+      content: "";
+    }
+
+    .prompt-statement p {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: -0.3px;
+      line-height: 1.55;
+    }
+
+    .prompt-statement em {
+      color: #ff7186;
+      font-style: normal;
+    }
+
+    /* Wish vs brief */
+    .difference .content-top {
+      top: 125px;
+    }
+
+    .difference-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 60px;
+    }
+
+    .difference-compare {
+      position: absolute;
+      top: 318px;
+      right: 92px;
+      left: 92px;
+      display: grid;
+      grid-template-columns: 0.84fr 1.16fr;
+      gap: 32px;
+      align-items: stretch;
+    }
+
+    .wish-card {
+      position: relative;
+      min-height: 533px;
+      padding: 32px 33px;
+      border: 1px solid #d5d9e0;
+      background: #f4f5f7;
+    }
+
+    .brief-card {
+      position: relative;
+      min-height: 533px;
+      padding: 32px 36px;
+      border: 1px solid #d5d9e0;
+      background: #ffffff;
+      box-shadow: 0 22px 45px rgba(17, 24, 51, 0.08);
+    }
+
+    .brief-card::before {
+      position: absolute;
+      top: -1px;
+      right: -1px;
+      left: -1px;
+      height: 6px;
+      background: var(--red);
+      content: "";
+    }
+
+    .compare-card-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 31px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+
+    .compare-card-label strong {
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: -0.7px;
+      text-transform: none;
+    }
+
+    .wish-bubble {
+      display: flex;
+      align-items: center;
+      min-height: 112px;
+      margin-bottom: 25px;
+      padding: 22px 26px;
+      border-left: 4px solid #9299a7;
+      background: #ffffff;
+      color: #565d6b;
+      font-size: 27px;
+      font-weight: 500;
+      letter-spacing: -0.4px;
+    }
+
+    .wish-bubble span {
+      display: block;
+      margin-left: auto;
+      color: #b1b7c1;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .missing-row {
+      display: grid;
+      grid-template-columns: 104px minmax(0, 1fr);
+      align-items: center;
+      gap: 17px;
+      min-height: 54px;
+      border-top: 1px solid #dfe3e9;
+      color: #969da9;
+      font-size: 16px;
+    }
+
+    .missing-row span:first-child {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .missing-row span:last-child {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .missing-row i {
+      width: 16px;
+      height: 1px;
+      background: #b6bcc6;
+    }
+
+    .brief-sheet {
+      border: 1px solid #e0e4ea;
+      background: #fbfcfd;
+    }
+
+    .brief-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 58px;
+      padding: 0 21px;
+      border-bottom: 1px solid #e0e4ea;
+      color: var(--ink-soft);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .brief-heading b {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--red);
+      font-weight: 600;
+    }
+
+    .brief-heading b::before {
+      width: 7px;
+      height: 7px;
+      background: var(--red);
+      content: "";
+    }
+
+    .brief-row {
+      display: grid;
+      grid-template-columns: 154px minmax(0, 1fr);
+      gap: 20px;
+      align-items: center;
+      min-height: 88px;
+      padding: 15px 21px;
+      border-bottom: 1px solid #e6e9ee;
+    }
+
+    .brief-row:last-child {
+      border-bottom: 0;
+    }
+
+    .brief-row dt {
+      margin: 0;
+      color: var(--red);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.9px;
+      line-height: 1.6;
+      text-transform: uppercase;
+    }
+
+    .brief-row dd {
+      margin: 0;
+      color: var(--ink);
+      font-size: 18px;
+      line-height: 1.5;
+    }
+
+    .difference-arrow {
+      position: absolute;
+      top: 50%;
+      left: calc(42% - 3px);
+      z-index: 4;
+      display: grid;
+      width: 52px;
+      height: 52px;
+      place-items: center;
+      border: 1px solid #cdd3dd;
+      border-radius: 50%;
+      background: #ffffff;
+      color: var(--red);
+      transform: translate(-50%, -50%);
+    }
+
+    .difference-arrow .ico {
+      width: 22px;
+      height: 22px;
+    }
+
+    .difference-note {
+      position: absolute;
+      right: 92px;
+      bottom: 101px;
+      left: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 35px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .difference-note strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .difference-note span {
+      color: var(--red);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    /* Experiment */
+    .experiment .content-top {
+      top: 122px;
+    }
+
+    .experiment-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 60px;
+    }
+
+    .experiment-side {
+      width: 350px;
+      margin-bottom: 6px;
+      padding-left: 18px;
+      border-left: 2px solid var(--red);
+      color: var(--ink-soft);
+      font-size: 16px;
+      line-height: 1.58;
+    }
+
+    .metric-band {
+      position: absolute;
+      top: 317px;
+      right: 92px;
+      left: 92px;
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      min-height: 109px;
+      padding: 18px 30px;
+      background: var(--navy);
+      color: #ffffff;
+    }
+
+    .metric {
+      display: flex;
+      align-items: baseline;
+      gap: 11px;
+      min-width: 215px;
+    }
+
+    .metric b {
+      color: #ffffff;
+      font-family: var(--mono);
+      font-size: 62px;
+      font-weight: 700;
+      letter-spacing: -2px;
+      line-height: 1;
+    }
+
+    .metric span {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 15px;
+      line-height: 1.35;
+    }
+
+    .metric-operator {
+      color: var(--red);
+      font-family: var(--mono);
+      font-size: 31px;
+      font-weight: 500;
+    }
+
+    .metric-rule {
+      width: 1px;
+      height: 49px;
+      margin-left: auto;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .metric-caption {
+      max-width: 325px;
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    .matrix {
+      position: absolute;
+      top: 451px;
+      right: 92px;
+      left: 92px;
+      display: grid;
+      grid-template-columns: 190px repeat(3, 1fr);
+      border: 1px solid var(--line);
+      background: var(--line);
+      gap: 1px;
+    }
+
+    .matrix-cell {
+      min-height: 82px;
+      padding: 19px 22px;
+      background: #ffffff;
+    }
+
+    .matrix-corner {
+      display: flex;
+      align-items: center;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .matrix-condition {
+      min-height: 82px;
+      padding: 16px 22px;
+      background: #f6f7f9;
+    }
+
+    .matrix-condition b {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .matrix-condition span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .matrix-row-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 22px;
+      background: #f6f7f9;
+      color: var(--ink-soft);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .matrix-row-label i {
+      display: block;
+      width: 8px;
+      height: 8px;
+      background: var(--red);
+    }
+
+    .run-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 84px;
+      padding: 15px 22px;
+      background: #ffffff;
+      color: var(--ink-soft);
+      font-size: 14px;
+    }
+
+    .run-cell i {
+      display: grid;
+      width: 24px;
+      height: 24px;
+      place-items: center;
+      border: 1px solid #cbd1da;
+      color: var(--red);
+      font-style: normal;
+      font-size: 12px;
+    }
+
+    .run-cell b {
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .run-cell span {
+      margin-left: auto;
+      color: #b0b6c1;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .eval-strip {
+      position: absolute;
+      top: 805px;
+      right: 92px;
+      left: 92px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .eval-label {
+      width: 130px;
+      color: var(--red);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      line-height: 1.5;
+      text-transform: uppercase;
+    }
+
+    .eval-chip {
+      flex: 1;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 18px;
+      border-top: 2px solid var(--navy);
+      background: #f4f5f7;
+      color: var(--ink-soft);
+      font-size: 15px;
+    }
+
+    .eval-chip i {
+      color: var(--red);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-style: normal;
+      font-weight: 600;
+    }
+
+    .experiment-foot {
+      position: absolute;
+      right: 92px;
+      bottom: 99px;
+      left: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 30px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .experiment-foot strong {
+      color: var(--red);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+    }
+
+    /* Chrome around the deck */
+    .deck-ui {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      padding: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 3px;
+      background: rgba(12, 14, 21, 0.84);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
+      opacity: 0;
+      transform: translate(-50%, 8px);
+      transition: opacity 180ms ease, transform 180ms ease;
+      backdrop-filter: blur(12px);
+    }
+
+    .deck-ui.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .deck-ui button {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 31px;
+      padding: 0 9px;
+      border: 0;
+      border-radius: 2px;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.7);
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.6px;
+      transition: background 120ms ease, color 120ms ease;
+    }
+
+    .deck-ui button:hover,
+    .deck-ui button:focus-visible {
+      outline: 0;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    .deck-ui button:first-child,
+    .deck-ui button:last-child {
+      justify-content: center;
+      width: 33px;
+      padding: 0;
+      font-size: 17px;
+    }
+
+    .deck-ui .counter {
+      min-width: 65px;
+      color: rgba(255, 255, 255, 0.47);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 1px;
+      text-align: center;
+    }
+
+    .progress {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 75;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .progress span {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: var(--red);
+      transition: width 220ms ease;
+    }
+
+    .overview {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      padding: 38px 46px;
+      overflow: auto;
+      background: rgba(9, 12, 24, 0.97);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 180ms ease, visibility 180ms;
+    }
+
+    .overview.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .overview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: min(1460px, 100%);
+      margin: 0 auto 26px;
+      color: #ffffff;
+    }
+
+    .overview-head h2 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: -0.5px;
+    }
+
+    .overview-head p {
+      margin: 5px 0 0;
+      color: rgba(255, 255, 255, 0.45);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 1px;
+    }
+
+    .overview-close {
+      width: 36px;
+      height: 36px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: transparent;
+      color: #ffffff;
+      cursor: pointer;
+      font-size: 20px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 13px;
+      width: min(1460px, 100%);
+      margin: 0 auto;
+    }
+
+    .overview-tile {
+      min-height: 112px;
+      padding: 16px 17px;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+
+    .overview-tile:hover,
+    .overview-tile:focus-visible {
+      outline: 0;
+      border-color: var(--red);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .overview-tile.is-current {
+      border-color: var(--red);
+      background: rgba(201, 22, 53, 0.17);
+    }
+
+    .overview-tile.is-dark {
+      background: rgba(26, 34, 68, 0.8);
+    }
+
+    .overview-tile b {
+      display: block;
+      margin-bottom: 18px;
+      color: rgba(255, 255, 255, 0.4);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .overview-tile span {
+      display: block;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .notes-panel {
+      position: fixed;
+      top: 22px;
+      right: 22px;
+      bottom: 22px;
+      z-index: 95;
+      display: flex;
+      width: 405px;
+      flex-direction: column;
+      border: 1px solid #d7dbe3;
+      background: #fbfbfa;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.24);
+      transform: translateX(calc(100% + 34px));
+      transition: transform 220ms ease;
+    }
+
+    .notes-panel.is-open {
+      transform: translateX(0);
+    }
+
+    .notes-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 58px;
+      padding: 0 19px;
+      border-bottom: 1px solid #e2e5eb;
+    }
+
+    .notes-head strong {
+      color: var(--ink);
+      font-size: 13px;
+      letter-spacing: 0.5px;
+    }
+
+    .notes-head button {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border: 1px solid #d9dde4;
+      background: #ffffff;
+      color: #737b88;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .notes-content {
+      overflow: auto;
+      padding: 23px 21px;
+      color: #414754;
+      font-size: 14px;
+      line-height: 1.85;
+      white-space: pre-wrap;
+    }
+
+    @media (max-width: 900px), (max-height: 560px) {
+      .deck-ui {
+        bottom: 10px;
+      }
+
+      .notes-panel {
+        top: 12px;
+        right: 12px;
+        bottom: 12px;
+        width: min(360px, calc(100vw - 24px));
+      }
+
+      .overview {
+        padding: 20px;
+      }
+
+      .overview-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.001ms !important;
+        animation-duration: 0.001ms !important;
+      }
+    }
+
+    @media print {
+      @page {
+        size: 13.333in 7.5in;
+        margin: 0;
+      }
+
+      html,
+      body {
+        width: auto;
+        height: auto;
+        overflow: visible;
+        background: #ffffff;
+      }
+
+      #stage {
+        position: static;
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        box-shadow: none;
+        transform: none !important;
+        zoom: 66.6667%;
+      }
+
+      .slide {
+        position: relative;
+        display: block !important;
+        width: 1920px;
+        height: 1080px;
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto;
+        transform: none !important;
+        break-after: page;
+        page-break-after: always;
+      }
+
+      .slide::before {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .deck-ui,
+      .progress,
+      .overview,
+      .notes-panel {
+        display: none !important;
+      }
+    }
+  </style>
+  <style media="print">
+    .deck-ui,
+    .progress,
+    .overview,
+    .notes-panel {
+      display: none !important;
+      visibility: hidden !important;
+    }
+  </style>
+</head>
+<body>
+  <svg class="svg-defs" aria-hidden="true">
+    <symbol id="i-chat" viewBox="0 0 24 24">
+      <path d="M5 18.2 3.5 21l3.3-1.1A8.2 8.2 0 1 0 5 18.2Z"/>
+      <path d="M8 10.4h8M8 13.8h5.7"/>
+    </symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24">
+      <path d="M4 7h16M4 17h16"/>
+      <circle cx="9" cy="7" r="2.4"/>
+      <circle cx="15" cy="17" r="2.4"/>
+    </symbol>
+    <symbol id="i-desktop" viewBox="0 0 24 24">
+      <rect x="3" y="4.5" width="18" height="12.5" rx="1.4"/>
+      <path d="M8.5 21h7M12 17v4M7 9l2.2 2.2L7 13.4M12.5 13.4H17"/>
+    </symbol>
+    <symbol id="i-web" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/>
+      <path d="M3.8 12h16.4M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5S14.4 18.1 12 20.5C9.6 18.1 8.4 15.3 8.4 12S9.6 5.9 12 3.5Z"/>
+    </symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24">
+      <rect x="6.5" y="6.5" width="11" height="11" rx="1.2"/>
+      <path d="M9.5 9.5h5v5h-5zM9 3v3.5M15 3v3.5M9 17.5V21M15 17.5V21M3 9h3.5M3 15h3.5M17.5 9H21M17.5 15H21"/>
+    </symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24">
+      <path d="m12 3 8.5 4.7L12 12.4 3.5 7.7 12 3Z"/>
+      <path d="m4.2 11.8 7.8 4.3 7.8-4.3M4.2 16l7.8 4.3 7.8-4.3"/>
+    </symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24">
+      <path d="m14.2 6.2 3.6 3.6M4.5 19.5l8.1-8.1M13.2 4.5a4.7 4.7 0 0 0 6.2 6.2l-2.7-2.7-1-3.5Z"/>
+      <path d="m8.6 9.5-4-4V3.2l3.4.4 4.1 4.1"/>
+    </symbol>
+    <symbol id="i-book" viewBox="0 0 24 24">
+      <path d="M4.5 5.5A2.5 2.5 0 0 1 7 3h12v16H7a2.5 2.5 0 0 0-2.5 2.5v-16Z"/>
+      <path d="M4.5 5.5v16M8 7h7M8 10h5"/>
+    </symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24">
+      <path d="M3 6.5h7l2 2h9v10.5a1.8 1.8 0 0 1-1.8 1.8H4.8A1.8 1.8 0 0 1 3 19V6.5Z"/>
+      <path d="M3 9h18"/>
+    </symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24">
+      <rect x="5" y="4" width="14" height="17" rx="1.6"/>
+      <path d="M9 4.5V3h6v1.5M8.5 9h7M8.5 12.5h7M8.5 16h4.5"/>
+    </symbol>
+    <symbol id="i-target" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/>
+      <circle cx="12" cy="12" r="4.3"/>
+      <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24">
+      <path d="M4 7h7M15 7h5M4 17h5M13 17h7"/>
+      <circle cx="13" cy="7" r="2.3"/>
+      <circle cx="11" cy="17" r="2.3"/>
+    </symbol>
+    <symbol id="i-package" viewBox="0 0 24 24">
+      <path d="m12 3 8 4.2v9.6L12 21l-8-4.2V7.2L12 3Z"/>
+      <path d="m4.3 7.4 7.7 4 7.7-4M12 11.4V21M8 5.1l8 4.2"/>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24">
+      <path d="M4 12h15M13 6l6 6-6 6"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="m4 12.5 5 5L20 6.5"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24">
+      <path d="M12 3.3 19 6v5.2c0 4.4-2.7 7.4-7 9.5-4.3-2.1-7-5.1-7-9.5V6l7-2.7Z"/>
+      <path d="m8.8 11.9 2.1 2.1 4.5-4.5"/>
+    </symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24">
+      <rect x="4" y="4" width="6" height="6"/>
+      <rect x="14" y="4" width="6" height="6"/>
+      <rect x="4" y="14" width="6" height="6"/>
+      <rect x="14" y="14" width="6" height="6"/>
+    </symbol>
+  </svg>
+
+  <main class="deck">
+    <div id="stage">
+      <section class="slide cover-slide slide--dark is-active" data-title="封面：Agent 使用" data-section="OPENING">
+        <div class="topbar">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <p class="brand-name">AGENT 使用 / 内部实践分享</p>
+          <span class="top-separator" aria-hidden="true"></span>
+          <span class="section-tag">HARNESS / PROMPT / CONTEXT</span>
+        </div>
+
+        <div class="cover-copy">
+          <p class="cover-eyebrow">AI AGENT · HARNESS · WORKFLOW</p>
+          <h1>Agent 使用<br><em>从入门到进阶</em></h1>
+          <div class="cover-rule" aria-hidden="true"></div>
+          <p class="cover-sub">已有网页端 AI 使用经验之后，<br>怎么把一件工作真正交给 Agent。</p>
+        </div>
+
+        <div class="cover-art" aria-hidden="true">
+          <svg viewBox="0 0 700 700">
+            <defs>
+              <pattern id="coverGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+                <path d="M 28 0 L 0 0 0 28" fill="none" stroke="rgba(255,255,255,.065)" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <rect x="20" y="20" width="660" height="660" fill="url(#coverGrid)"/>
+            <circle cx="350" cy="350" r="270" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="1" stroke-dasharray="3 11"/>
+            <circle cx="350" cy="350" r="214" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="1"/>
+            <g stroke="rgba(255,255,255,.22)" stroke-width="1.2">
+              <path d="M350 190V276" stroke-dasharray="4 7"/>
+              <path d="M479 241 428 291" stroke-dasharray="4 7"/>
+              <path d="M508 367H451" stroke-dasharray="4 7"/>
+              <path d="M452 477 411 420" stroke-dasharray="4 7"/>
+              <path d="M235 475l54-49" stroke-dasharray="4 7"/>
+              <path d="M188 350h62" stroke-dasharray="4 7"/>
+              <path d="M238 244l58 50" stroke-dasharray="4 7"/>
+            </g>
+            <g fill="#111833" stroke="rgba(255,255,255,.38)" stroke-width="1.1">
+              <rect x="283" y="142" width="134" height="48"/>
+              <rect x="450" y="211" width="136" height="48"/>
+              <rect x="465" y="431" width="136" height="48"/>
+              <rect x="318" y="508" width="144" height="48"/>
+              <rect x="109" y="364" width="154" height="48"/>
+              <rect x="116" y="201" width="168" height="48"/>
+            </g>
+            <g fill="rgba(255,255,255,.7)" font-family="Bahnschrift, Consolas, monospace" font-size="12" letter-spacing="1.8">
+              <text x="313" y="171">MODEL</text>
+              <text x="478" y="240">CONTEXT</text>
+              <text x="494" y="460">TOOLS</text>
+              <text x="350" y="537">WORKSPACE</text>
+              <text x="141" y="393">SKILL</text>
+              <text x="148" y="230">PERMISSIONS</text>
+            </g>
+            <g fill="rgba(255,255,255,.14)">
+              <circle cx="350" cy="190" r="5"/>
+              <circle cx="479" cy="241" r="5"/>
+              <circle cx="508" cy="367" r="5"/>
+              <circle cx="452" cy="477" r="5"/>
+              <circle cx="235" cy="475" r="5"/>
+              <circle cx="188" cy="350" r="5"/>
+              <circle cx="238" cy="244" r="5"/>
+            </g>
+            <rect x="248" y="301" width="204" height="88" fill="#0b1024" stroke="#d7dbe8" stroke-width="1.4"/>
+            <rect x="248" y="301" width="7" height="88" fill="#c91635"/>
+            <text x="278" y="341" fill="#ffffff" font-family="Bahnschrift, Consolas, monospace" font-size="21" font-weight="600" letter-spacing="4">HARNESS</text>
+            <text x="278" y="365" fill="rgba(255,255,255,.45)" font-family="Bahnschrift, Consolas, monospace" font-size="10" letter-spacing="1.6">WORKBENCH / 01</text>
+            <circle cx="541" cy="367" r="6" fill="#c91635"/>
+            <path d="M547 367h36" stroke="#c91635" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="cover-side-label">A practical introduction to desktop agents</div>
+
+        <div class="cover-meta">
+          <span>INTERNAL PRACTICE SHARING</span>
+          <span>2026.12</span>
+          <span>40–50 MIN + Q&amp;A</span>
+        </div>
+
+        <footer class="slide-footer">
+          <span>Agent 使用 · 从入门到进阶</span>
+          <span>内部交流资料 / 2026.12</span>
+        </footer>
+        <div class="speaker-notes">大家好，今天和大家分享一下，利用 Agent 提升生产力的一些知识和技巧。大家应该都是在 22 年底到 23 年初开始接触 ChatGPT 的吧？那时候大家基本上都是用网页端或者手机端，一问一答地用。直到最近这半年，随着 Claude Code、Codex、WorkBuddy、DeepSeek Harness 这些工具逐渐推广，大家才开始更多地关注桌面端的 Agent 工具，也就是我们现在经常说的 Harness。这次分享主要面向已经比较熟悉网页端 AI、但刚开始接触桌面端 Harness 的同事。</div>
+      </section>
+
+      <section class="slide section-slide slide--dark" data-title="第一部分：从网页到工作台" data-section="PART 01">
+        <div class="topbar">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <p class="brand-name">AGENT 使用 / 内部实践分享</p>
+          <span class="top-separator" aria-hidden="true"></span>
+          <span class="section-tag">PART 01 / HARNESS</span>
+        </div>
+        <div class="section-rail">FOUNDATION / WORK ENVIRONMENT</div>
+        <div class="section-copy">
+          <p class="section-kicker">PART 01 · UNDERSTAND THE ENVIRONMENT</p>
+          <h2>从网页对话，<br><em>到桌面工作台。</em></h2>
+          <p>先回答第一个问题：我们已经会用网页 AI，Harness 还能额外带来什么？</p>
+        </div>
+        <div class="section-number" aria-hidden="true">01</div>
+        <footer class="slide-footer">
+          <span>Agent 使用 · 从入门到进阶</span>
+          <span>PART 01 / HARNESS</span>
+        </footer>
+        <div class="speaker-notes">我们先从最熟悉的使用经验开始。网页端能做的事已经很多，所以第一问不是“Harness 能不能做”，而是“它把哪些原来不在 AI 手边的东西，放到了同一个工作环境里”。</div>
+      </section>
+
+      <section class="slide timeline" data-title="从一问一答到把活做完" data-section="QUESTION 01 / EVOLUTION">
+        <div class="topbar">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <p class="brand-name">AGENT 使用 / 内部实践分享</p>
+          <span class="top-separator" aria-hidden="true"></span>
+          <span class="section-tag">QUESTION 01 / EVOLUTION</span>
+        </div>
+        <div class="content-top">
+          <div class="timeline-title-row">
+            <div>
+              <p class="eyebrow">SHARED STARTING POINT</p>
+              <h2 class="slide-title">我们都已经会<br><em>和 AI 对话。</em></h2>
+              <p class="slide-subtitle">网页端让我们习惯了把问题交给 AI；最近半年，Harness 把协作推进到了文件、工具和真实的工作环境里。</p>
+            </div>
+            <div class="timeline-note">
+              <strong>THE SHIFT / 01</strong>
+              变化不只是在哪儿输入，而是 AI 开始和我们站在同一张工作台前。
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-track">
+          <div class="timeline-line" aria-hidden="true"></div>
+          <div class="timeline-grid">
+            <article class="milestone">
+              <span class="milestone-dot" aria-hidden="true"></span>
+              <div class="milestone-card">
+                <div class="milestone-top">
+                  <span class="milestone-year">2022–23 / WEB</span>
+                  <span class="milestone-icon"><svg class="ico"><use href="#i-chat"/></svg></span>
+                </div>
+                <h3>一问一答</h3>
+                <p>网页端或手机端，每次把问题发给 AI。上传材料、生成答案，已经足以完成很多工作。</p>
+              </div>
+            </article>
+            <article class="milestone">
+              <span class="milestone-dot" aria-hidden="true"></span>
+              <div class="milestone-card">
+                <div class="milestone-top">
+                  <span class="milestone-year">后来 / SYSTEM PROMPT</span>
+                  <span class="milestone-icon"><svg class="ico"><use href="#i-sliders"/></svg></span>
+                </div>
+                <h3>再加一层说明</h3>
+                <p>Cherry Studio、OpenWebUI 等工具，开始把固定的角色和系统提示词放进日常使用。</p>
+              </div>
+            </article>
+            <article class="milestone">
+              <span class="milestone-dot" aria-hidden="true"></span>
+              <div class="milestone-card">
+                <div class="milestone-top">
+                  <span class="milestone-year">最近半年 / DESKTOP</span>
+                  <span class="milestone-icon"><svg class="ico"><use href="#i-desktop"/></svg></span>
+                </div>
+                <h3>开始一起干活</h3>
+                <p>Claude Code、Codex、WorkBuddy、DSH 等把 Agent 带到桌面，也带进了我们的工作环境。</p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="timeline-insight">
+          <span class="insight-label">变化发生在这里</span>
+          <p>从“给我一个答案”，走向“在这套环境里，把一件工作做完”。</p>
+        </div>
+        <footer class="slide-footer">
+          <span>Agent 使用 · 从入门到进阶</span>
+          <span>QUESTION 01 / FROM WEB TO HARNESS</span>
+        </footer>
+        <div class="speaker-notes">大家应该都经历过从网页端一问一答开始使用 AI 的阶段。后来即使出现 Cherry Studio、OpenWebUI，很多时候也只是加一层系统提示词。直到最近半年，Claude Code、Codex、WorkBuddy、DSH 这些桌面端工具开始普及，我们才更多地把 Agent 当作工作环境的一部分来使用。</div>
+      </section>
+
+      <section class="slide questions" data-title="两个必须回答的问题" data-section="QUESTION 01 / 02">
+        <div class="topbar">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <p class="brand-name">AGENT 使用 / 内部实践分享</p>
+          <span class="top-separator" aria-hidden="true"></span>
+          <span class="section-tag">TWO QUESTIONS / ONE PATH</span>
+        </div>
+        <div class="content-top">
+          <div class="questions-head">
+            <div>
+              <p class="eyebrow">THE TWO QUESTIONS</p>
+              <h2 class="slide-title">今天，先围绕<br><em>两个问题。</em></h2>
+            </div>
+            <p class="questions-aside">后面的三个实验，都会回到这两问。先理解环境，再理解方法。</p>
+          </div>
+        </div>
+
+        <div class="question-stack">
+          <article class="question-band question-band--navy">
+            <div class="question-no">01</div>
+            <div class="question-main">
+              <div class="micro">HARNESS / EXTRA VALUE</div>
+              <h3>Harness 能额外给我什么？</h3>
+            </div>
+            <div class="question-side">
+              <strong>ENVIRONMENT</strong>
+              可定制的信息、工具、权限和工作环境。
+            </div>
+          </article>
+          <article class="question-band question-band--red">
+            <div class="question-no">02</div>
+            <div class="question-main">
+              <div class="micro">METHOD / DELIVERY QUALITY</div>
+              <h3>我的哪些做法，会影响它最后交回来的东西？</h3>
+            </div>
+            <div class="question-side">
+              <strong>PRACTICE</strong>
+              交代方式、提供的信息、工具执行与验收。
+            </div>
+          </article>
+        </div>
+
+        <div class="questions-footnote">
+          <span><strong>不是“工具会不会用”，</strong>而是“能不能把一件工作交给它”。</span>
+          <span>01 / TWO QUESTIONS</span>
+        </div>
+        <footer class="slide-footer">
+          <span>Agent 使用 · 从入门到进阶</span>
+          <span>HARNESS → PROMPT → CONTEXT → EXECUTION</span>
+        </footer>
+        <div class="speaker-notes">我觉得大家最疑惑的，应该是这两个问题。第一个，桌面端的 AI 跟网页端相比，多了什么功能，有什么用？第二个，我们怎么利用这些功能，提高效率、保证质量？今天我们就围绕这两个问题展开。后面的内容，会先看环境，再看怎么交代任务，最后看 Agent 怎样执行和交付。</div>
+      </section>
+
+      <section class="slide compare" data-title="网页端与桌面 Harness" data-section="QUESTION 01 / ENVIRONMENT">
+        <div class="topbar">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <p class="brand-name">AGENT 使用 / 内部实践分享</p>
+          <span class="top-separator" aria-hidden="true"></span>
+          <span class="section-tag">QUESTION 01 / ENVIRONMENT</span>
+        </div>
+        <div class="content-top">
+          <p class="eyebrow">WHERE IT WORKS</p>
+          <h2 class="slide-title">网页端已经很能干。<br><em>但它不在你的工作现场。</em></h2>
+        </div>
+
+        <div class="compare-summary">
+          <p>网页端也能运行 Agent、处理表格、写代码。<strong>差距不在“能不能做”</strong>，而在谁来决定它使用什么。</p>
+        </div>
+
+        <div class="compare-grid">
+          <article class="compare-card compare-card--web">
+            <header class="compare-head">
+              <div class="compare-icon"><svg class="ico"><use href="#i-web"/></svg></div>
+              <div>
+                <h3>网页端</h3>
+                <p>PLATFORM / CLOUD WORKSPACE</p>
+              </div>
+            </header>
+            <dl class="compare-rows">
+              <div class="compare-row">
+                <dt>资料</dt>
+                <dd>先上传，再在平台提供的能力范围内使用。</dd>
+              </div>
+              <div class="compare-row">
+                <dt>工具</dt>
+                <dd>能否使用浏览器、代码或连接器，主要由平台决定。</dd>
+              </div>
+              <div class="compare-row">
+                <dt>环境</dt>
+                <dd>每次进入平台安排的云端工作空间。</dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="compare-card compare-card--desktop">
+            <header class="compare-head">
+              <div class="compare-icon"><svg class="ico"><use href="#i-desktop"/></svg></div>
+              <div>
+                <h3>桌面 Harness</h3>
+                <p>LOCAL / YOUR WORKBENCH</p>
+              </div>
+            </header>
+            <dl class="compare-rows">
+              <div class="compare-row">
+                <dt>资料</dt>
+                <dd>直接访问授权的工作目录和项目资料，不必每次先搬一遍。</dd>
+              </div>
+              <div class="compare-row">
+                <dt>工具</dt>
+                <dd>可配置工具、专属限制、Skill 和浏览器，让 Agent 真正动手。</dd>
+              </div>
+              <div class="compare-row">
+                <dt>环境</dt>
+                <dd>与自己的文件、专业软件和使用习惯保持一致。</dd>
+              </div>
+            </dl>
+          </article>
+        </div>
+
+        <div class="compare-conclusion">
+          <span class="tag">核心差异</span>
+          <p>可定制性，加上<span>与你共享同一套工作环境。</span></p>
+        </div>
+        <footer class="slide-footer">
+          <span>Agent 使用 · 从入门到进阶</span>
+          <span>QUESTION 01 / ENVIRONMENT</span>
+        </footer>
+        <div class="speaker-notes">现在的网页端基本都带 Agent 模式。你把一张 Excel 表格传到网页上，让它做统计分析，它也能在自己的云端环境里写代码完成。所以桌面端的优势不是“多一个功能”，而是可定制性，以及和我们共享一致的工作环境。我们可以授权它访问本地的工作目录、项目资料，也可以设置自己的限制、制作自己的 Skill，甚至让它直接访问浏览器。能使用的工具、信息和工作环境都更丰富，而且这些可以由我们自己配置。</div>
+      </section>
+
+      <section class="slide components" data-title="Harness 的基本组成" data-section="QUESTION 01 / COMPONENTS">
+        <div class="topbar">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <p class="brand-name">AGENT 使用 / 内部实践分享</p>
+          <span class="top-separator" aria-hidden="true"></span>
+          <span class="section-tag">QUESTION 01 / COMPONENTS</span>
+        </div>
+        <div class="content-top">
+          <div class="components-head">
+            <div>
+              <p class="eyebrow">ANATOMY OF A HARNESS</p>
+              <h2 class="slide-title">一个 Harness，<br><em>大概有哪些基本组件？</em></h2>
+            </div>
+            <div class="component-formula">
+              <b>MODEL</b><i>+</i><b>CONTEXT</b><i>+</i><b>TOOLS</b><i>+</i><b>SKILL</b><i>+</i><b>ENVIRONMENT</b>
+            </div>
+          </div>
+        </div>
+
+        <div class="component-grid">
+          <article class="component-card">
+            <span class="component-num">01</span>
+            <div class="component-icon"><svg class="ico"><use href="#i-chip"/></svg></div>
+            <h3>模型</h3>
+            <p class="en">THE BRAIN</p>
+            <p><strong>负责理解和判断。</strong>理解我们的要求，分析问题，决定下一步怎么做。</p>
+            <div class="component-action"><span>可干预</span><strong>选择模型</strong></div>
+          </article>
+          <article class="component-card">
+            <span class="component-num">02</span>
+            <div class="component-icon"><svg class="ico"><use href="#i-layers"/></svg></div>
+            <h3>上下文</h3>
+            <p class="en">WHAT IT CAN SEE</p>
+            <p><strong>它当前能参考的信息。</strong>指令、历史对话、工作目录文件和额外补充的背景资料。</p>
+            <div class="component-action"><span>可干预</span><strong>提供资料</strong></div>
+          </article>
+          <article class="component-card">
+            <span class="component-num">03</span>
+            <div class="component-icon"><svg class="ico"><use href="#i-tool"/></svg></div>
+            <h3>工具</h3>
+            <p class="en">THE HANDS</p>
+            <p><strong>它能把事情做到哪一步。</strong>读取和修改文件、执行命令、使用浏览器、调用其他软件。</p>
+            <div class="component-action"><span>可干预</span><strong>授权工具</strong></div>
+          </article>
+          <article class="component-card">
+            <span class="component-num">04</span>
+            <div class="component-icon"><svg class="ico"><use href="#i-book"/></svg></div>
+            <h3>Skill</h3>
+            <p class="en">THE PLAYBOOK</p>
+            <p><strong>岗位的使用手册。</strong>把固定的操作习惯、判断标准和注意事项整理下来，需要时参考。</p>
+            <div class="component-action"><span>可干预</span><strong>复用方法</strong></div>
+          </article>
+          <article class="component-card">
+            <span class="component-num">05</span>
+            <div class="component-icon"><svg class="ico"><use href="#i-folder"/></svg></div>
+            <h3>工作环境</h3>
+            <p class="en">THE WORKPLACE</p>
+            <p><strong>办公场所与门禁。</strong>工作目录、权限和执行环境，决定它能在哪里做、能碰什么。</p>
+            <div class="component-action"><span>可干预</span><strong>划定边界</strong></div>
+          </article>
+        </div>
+
+        <div class="components-note">
+          <span>先记位置，后面用实验看它们怎样影响结果。</span>
+          <strong>Model + Context + Tools + Skill + Environment</strong>
+        </div>
+        <footer class="slide-footer">
+          <span>Agent 使用 · 从入门到进阶</span>
+          <span>QUESTION 01 / COMPONENTS</span>
+        </footer>
+        <div class="speaker-notes">一个 Harness 大概有哪些基本组件？模型可以看成 Agent 的大脑，负责理解要求、分析问题、做决策。上下文是它完成任务时能参考的信息，包括指令、对话历史、工作目录里的文件和额外资料。工具可以理解成它的手，比如读写文件、执行命令、使用浏览器。Skill 更像岗位的使用手册，把固定的操作习惯和判断标准整理下来。最后是工作目录、权限和执行环境，相当于办公场所和门禁。具体界面会有差异，但都可以按这五个部分来认。</div>
+      </section>
+
+      <section class="slide interface" data-title="三栏界面导览" data-section="QUESTION 01 / INTERFACE">
+        <div class="topbar">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <p class="brand-name">AGENT 使用 / 内部实践分享</p>
+          <span class="top-separator" aria-hidden="true"></span>
+          <span class="section-tag">QUESTION 01 / DSH INTERFACE</span>
+        </div>
+        <div class="content-top">
+          <div class="interface-head">
+            <div>
+              <p class="eyebrow">READ THE INTERFACE</p>
+              <h2 class="slide-title">三栏界面背后，<br><em>是五种能力。</em></h2>
+            </div>
+            <p class="interface-note">不同 Harness 的界面可能略有区别，但都可以按同一套思路来认。</p>
+          </div>
+        </div>
+
+        <div class="mockup" aria-label="桌面 Harness 界面示意图">
+          <div class="mock-windowbar">
+            <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span>DEEPSEEK HARNESS / WORKSPACE</span>
+            <span>INTERFACE MAP · 01</span>
+          </div>
+          <div class="mock-grid">
+            <aside class="mock-sidebar">
+              <div class="panel-kicker"><span>PROJECTS / SESSIONS</span><b>+</b></div>
+              <div class="project-item is-current"><i class="folder-dot"></i><span>当前项目</span></div>
+              <div class="project-item"><i class="folder-dot"></i><span>项目资料</span></div>
+              <div class="project-item"><i class="folder-dot"></i><span>历史会话</span></div>
+              <div class="session-rule"></div>
+              <div class="session-line"></div>
+              <div class="session-line short"></div>
+              <div class="session-line"></div>
+              <div class="session-line short"></div>
+            </aside>
+
+            <section class="mock-chat">
+              <header class="chat-toolbar"><span>CONVERSATION / <em>ACTIVE</em></span><span>MODEL &amp; MODE</span></header>
+              <div class="chat-body">
+                <div class="message message--user">
+                  <div class="message-meta">TASK / DELIVERABLE</div>
+                  把任务、目标、要求和交付说清楚。
+                </div>
+                <div class="message message--agent">
+                  <div class="message-meta">AGENT / WORKING</div>
+                  <div class="agent-step"><i></i><span>读取工作目录与项目资料</span></div>
+                  <div class="agent-step"><i></i><span>调用工具执行任务</span></div>
+                  <div class="agent-step"><i></i><span>生成并检查交付物</span></div>
+                </div>
+              </div>
+              <div class="input-shell">
+                <span class="input-line"></span>
+                <span class="input-send"><svg class="ico"><use href="#i-arrow"/></svg></span>
+              </div>
+            </section>
+
+            <aside class="mock-browser">
+              <div class="browser-toolbar">
+                <span class="browser-dots"><i></i><i></i><i></i></span>
+                <span>PROJECT BROWSER / PREVIEW</span>
+              </div>
+              <div class="browser-window">
+                <div class="url"></div>
+                <div class="page-eyebrow"></div>
+                <div class="page-heading"></div>
+                <div class="page-subheading"></div>
+                <div class="browser-row">
+                  <div class="browser-block"></div>
+                  <div class="browser-block"></div>
+                </div>
+                <div class="browser-lines"></div>
+                <div class="browser-lines"></div>
+                <div class="browser-lines short"></div>
+              </div>
+            </aside>
+          </div>
+
+          <div class="hotspot hotspot--one"><b>01</b>项目 / 工作目录</div>
+          <div class="hotspot hotspot--two"><b>02</b>模型 / 模式</div>
+          <div class="hotspot hotspot--three"><b>03</b>任务 / 上下文</div>
+          <div class="hotspot hotspot--four"><b>04</b>工具 / 权限</div>
+          <div class="hotspot hotspot--five"><b>05</b>结果 / 浏览器</div>
+        </div>
+
+        <p class="interface-caption">界面示意 · Skill 不一定独占一栏，通常按需进入上下文 · 具体名称以当前 DSH 版本为准</p>
+        <footer class="slide-footer">
+          <span>Agent 使用 · 从入门到进阶</span>
+          <span>QUESTION 01 / INTERFACE</span>
+        </footer>
+        <div class="speaker-notes">这里拿 DeepSeek Harness 举一个例子。不同产品的界面可能略有区别，但一般都可以按同样的方式看：左边是项目和会话，中间是对话栏，右边是项目内的浏览器。真正需要认识的是模型、工作目录、上下文、工具、Skill 和权限这些能力分别在哪里出现。这里先有一个概念，后面会通过实际任务继续打开。</div>
+      </section>
+
+      <section class="slide section-slide slide--dark" data-title="第二部分：把工作说清楚" data-section="PART 02">
+        <div class="topbar">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <p class="brand-name">AGENT 使用 / 内部实践分享</p>
+          <span class="top-separator" aria-hidden="true"></span>
+          <span class="section-tag">PART 02 / PROMPT ENGINEERING</span>
+        </div>
+        <div class="section-rail">PRACTICE / TASK HANDOFF</div>
+        <div class="section-copy">
+          <p class="section-kicker">PART 02 · MAKE THE WORK EXPLICIT</p>
+          <h2>先把工作，<br><em>说清楚。</em></h2>
+          <p>Prompt Engineering：同一件工作，换一种交代方式，Agent 最后交回来的东西也会变。</p>
+        </div>
+        <div class="section-number" aria-hidden="true">02</div>
+        <footer class="slide-footer">
+          <span>Agent 使用 · 从入门到进阶</span>
+          <span>PART 02 / PROMPT ENGINEERING</span>
+        </footer>
+        <div class="speaker-notes">知道 Harness 多了这些能力，接下来就是第二问：怎么利用它们，提高效率、同时保证质量？我们先从最基础的 Prompt Engineering 开始。假设手上有一项工作，准备交给 Agent，我们需要先告诉它这件事是什么、要达到什么目标、有哪些要求、最后需要交付什么。</div>
+      </section>
+
+      <section class="slide prompt-elements" data-title="一份任务交接要说清什么" data-section="PROMPT ENGINEERING / HANDOFF">
+        <div class="topbar">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <p class="brand-name">AGENT 使用 / 内部实践分享</p>
+          <span class="top-separator" aria-hidden="true"></span>
+          <span class="section-tag">PROMPT ENGINEERING / HANDOFF</span>
+        </div>
+        <div class="content-top">
+          <div class="prompt-head">
+            <div>
+              <p class="eyebrow">FOUR THINGS TO SAY</p>
+              <h2 class="slide-title">把一件工作交出去，<br><em>先说清四件事。</em></h2>
+            </div>
+            <p class="prompt-side-note"><strong>PROMPT ENGINEERING</strong>不是把话说得漂亮，而是让对方知道：这件事要怎么开始，什么叫做完。</p>
+          </div>
+        </div>
+
+        <div class="prompt-grid">
+          <article class="prompt-card">
+            <span class="step-no">01</span>
+            <div class="prompt-icon"><svg class="ico"><use href="#i-clipboard"/></svg></div>
+            <p class="en">TASK</p>
+            <h3>是什么</h3>
+            <p>这次要处理哪件事、哪份材料，范围到哪里。</p>
+          </article>
+          <article class="prompt-card">
+            <span class="step-no">02</span>
+            <div class="prompt-icon"><svg class="ico"><use href="#i-target"/></svg></div>
+            <p class="en">GOAL</p>
+            <h3>要达到什么</h3>
+            <p>做完之后要支持什么判断，解决谁的什么问题。</p>
+          </article>
+          <article class="prompt-card">
+            <span class="step-no">03</span>
+            <div class="prompt-icon"><svg class="ico"><use href="#i-settings"/></svg></div>
+            <p class="en">CONSTRAINTS</p>
+            <h3>有哪些要求</h3>
+            <p>哪些信息必须保留，哪些判断不能自行更改，哪些边界不能碰。</p>
+          </article>
+          <article class="prompt-card">
+            <span class="step-no">04</span>
+            <div class="prompt-icon"><svg class="ico"><use href="#i-package"/></svg></div>
+            <p class="en">DELIVERABLE</p>
+            <h3>最后交什么</h3>
+            <p>交付形式、结构、篇幅，以及怎样判断这份东西能不能用。</p>
+          </article>
+        </div>
+
+        <div class="prompt-statement">
+          <p>“说清楚”不是把字数变多，而是让任务<em>可执行</em>、要求<em>可检查</em>、交付<em>可判断</em>。</p>
+        </div>
+        <footer class="slide-footer">
+          <span>Agent 使用 · 从入门到进阶</span>
+          <span>PROMPT ENGINEERING / FOUR ELEMENTS</span>
+        </footer>
+        <div class="speaker-notes">这一段可以用四个问题来记：这件事是什么？要达成什么目标？有哪些必须遵守的要求和边界？最后需要交回什么东西？这就是 Prompt Engineering 最基础的一层。它不是把话说长，而是让 Agent 知道怎么开始、哪些必须做到、什么算交付。</div>
+      </section>
+
+      <section class="slide difference" data-title="一句话许愿与结构化交接" data-section="PROMPT ENGINEERING / CONTRAST">
+        <div class="topbar">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <p class="brand-name">AGENT 使用 / 内部实践分享</p>
+          <span class="top-separator" aria-hidden="true"></span>
+          <span class="section-tag">PROMPT ENGINEERING / CONTRAST</span>
+        </div>
+        <div class="content-top">
+          <div class="difference-head">
+            <div>
+              <p class="eyebrow">SAME TASK / DIFFERENT BRIEF</p>
+              <h2 class="slide-title">一句话许愿，<br><em>和一张交接单。</em></h2>
+            </div>
+            <p class="slide-subtitle">同一件工作，输入里多出来的不是字数，而是 Agent 可以用来判断和执行的依据。</p>
+          </div>
+        </div>
+
+        <div class="difference-compare">
+          <article class="wish-card">
+            <div class="compare-card-label">
+              <strong>一句话许愿</strong>
+              <span>A / WISH</span>
+            </div>
+            <div class="wish-bubble">“帮我整理一下。”<span>示意表达</span></div>
+            <div class="missing-row"><span>TASK</span><span><i></i>任务范围未说明</span></div>
+            <div class="missing-row"><span>GOAL</span><span><i></i>成功标准未说明</span></div>
+            <div class="missing-row"><span>RULES</span><span><i></i>必须保留的信息未说明</span></div>
+            <div class="missing-row"><span>OUTPUT</span><span><i></i>交付形式未说明</span></div>
+          </article>
+
+          <article class="brief-card">
+            <div class="compare-card-label">
+              <strong>结构化交接</strong>
+              <span>B / BRIEF</span>
+            </div>
+            <dl class="brief-sheet">
+              <div class="brief-heading"><span>TASK HANDOFF / 01</span><b>REQUIREMENTS VISIBLE</b></div>
+              <div class="brief-row"><dt>TASK<br>做什么</dt><dd>明确这次要处理的事情与材料范围。</dd></div>
+              <div class="brief-row"><dt>GOAL<br>为什么</dt><dd>说明结果要支持什么判断或动作。</dd></div>
+              <div class="brief-row"><dt>RULES<br>怎么算对</dt><dd>列出必须遵守的要求、约束和禁区。</dd></div>
+              <div class="brief-row"><dt>OUTPUT<br>交什么</dt><dd>约定格式、结构和验收标准。</dd></div>
+            </dl>
+          </article>
+          <div class="difference-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg></div>
+        </div>
+
+        <div class="difference-note">
+          <span>同一任务 · 两种输入 · 先看要求落实，再看人工返工。</span>
+          <span><strong>接下来：</strong>用实验把差异跑出来</span>
+        </div>
+        <footer class="slide-footer">
+          <span>Agent 使用 · 从入门到进阶</span>
+          <span>PROMPT ENGINEERING / ONE-LINE VS BRIEF</span>
+        </footer>
+        <div class="speaker-notes">同样一件工作，我直接用一句话许愿，和我把背景、目标、要求都整理清楚以后再交代，最后出来的东西会有什么区别？先别急着下结论。我们先把两种输入摆在一起：左边没有说清任务、目标、约束和交付；右边把这些交代都放到台面上。接下来用同一个任务去跑，观察差异。</div>
+      </section>
+
+      <section class="slide experiment" data-title="实验一：三种交代方式" data-section="EXPERIMENT 01">
+        <div class="topbar">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <p class="brand-name">AGENT 使用 / 内部实践分享</p>
+          <span class="top-separator" aria-hidden="true"></span>
+          <span class="section-tag">EXPERIMENT 01 / INPUT CONDITIONS</span>
+        </div>
+        <div class="content-top">
+          <div class="experiment-head">
+            <div>
+              <p class="eyebrow">EXPERIMENT 01 / PROMPT</p>
+              <h2 class="slide-title">换一种交代，<br><em>结果会差在哪？</em></h2>
+            </div>
+            <p class="experiment-side">同一任务，只换交代方式。先看输入差在哪，再看输出里哪些要求真的落实。</p>
+          </div>
+        </div>
+
+        <div class="metric-band">
+          <div class="metric"><b>2</b><span>个模型<br>MODELS</span></div>
+          <span class="metric-operator">×</span>
+          <div class="metric"><b>3</b><span>种交代方式<br>BRIEF STYLES</span></div>
+          <span class="metric-operator">=</span>
+          <div class="metric"><b>6</b><span>组独立会话<br>RUNS</span></div>
+          <div class="metric-rule"></div>
+          <p class="metric-caption">每组固定任务、原始材料、Harness、工具配置和验收清单。</p>
+        </div>
+
+        <div class="matrix">
+          <div class="matrix-cell matrix-corner">CONDITIONS /<br>RUN MATRIX</div>
+          <div class="matrix-condition"><b>A · 一句话许愿</b><span>只说任务，不展开目标与要求。</span></div>
+          <div class="matrix-condition"><b>B · 结构化 Prompt</b><span>目标、背景、要求、交付都说清。</span></div>
+          <div class="matrix-condition"><b>C · 短指令 + Skill</b><span>短指令提出任务，复用已有工作方法。</span></div>
+
+          <div class="matrix-row-label"><i></i>模型 01</div>
+          <div class="run-cell"><i>01</i><b>RUN A1</b><span>独立</span></div>
+          <div class="run-cell"><i>02</i><b>RUN B1</b><span>独立</span></div>
+          <div class="run-cell"><i>03</i><b>RUN C1</b><span>独立</span></div>
+
+          <div class="matrix-row-label"><i></i>模型 02</div>
+          <div class="run-cell"><i>04</i><b>RUN A2</b><span>独立</span></div>
+          <div class="run-cell"><i>05</i><b>RUN B2</b><span>独立</span></div>
+          <div class="run-cell"><i>06</i><b>RUN C2</b><span>独立</span></div>
+        </div>
+
+        <div class="eval-strip">
+          <div class="eval-label">评估维度<br>EVALUATION</div>
+          <div class="eval-chip"><i>01</i>完成情况</div>
+          <div class="eval-chip"><i>02</i>要求遵循</div>
+          <div class="eval-chip"><i>03</i>事实与格式</div>
+          <div class="eval-chip"><i>04</i>遗漏与意外</div>
+          <div class="eval-chip"><i>05</i>人工修改成本</div>
+        </div>
+
+        <div class="experiment-foot">
+          <span>这一页只呈现条件，不预设结果。</span>
+          <strong>输入差在哪 → 要求是否落实 → 还要改什么</strong>
+        </div>
+        <footer class="slide-footer">
+          <span>Agent 使用 · 从入门到进阶</span>
+          <span>EXPERIMENT 01 / TWO MODELS × THREE BRIEFS</span>
+        </footer>
+        <div class="speaker-notes">第一个实验，我们用两个模型、三种交代方式跑同一项工作：一句话许愿、结构化 Prompt、短指令加 Skill。每组使用独立会话，固定任务、材料、Harness、工具配置和验收清单。结果不在这里预设。我们要看的是：哪些要求落实了，哪里出现了遗漏或意外，以及拿回来以后还需要改什么。</div>
+      </section>
+    </div>
+
+    <nav class="deck-ui" aria-label="演示控制">
+      <button type="button" data-action="prev" aria-label="上一页" title="上一页（←）">←</button>
+      <span class="counter" id="counter">01 / 11</span>
+      <button type="button" data-action="overview" aria-label="打开页面总览" title="页面总览（O）">总览 O</button>
+      <button type="button" data-action="notes" aria-label="打开演讲备注" title="演讲备注（N）">备注 N</button>
+      <button type="button" data-action="fullscreen" aria-label="切换全屏" title="全屏（F）">全屏 F</button>
+      <button type="button" data-action="next" aria-label="下一页" title="下一页（→）">→</button>
+    </nav>
+
+    <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+    <aside class="overview" id="overview" aria-hidden="true" aria-label="页面总览">
+      <div class="overview-head">
+        <div>
+          <h2>页面总览</h2>
+          <p>CLICK A CARD TO JUMP · ESC TO CLOSE</p>
+        </div>
+        <button type="button" class="overview-close" data-action="overview-close" aria-label="关闭页面总览">×</button>
+      </div>
+      <div class="overview-grid" id="overviewGrid"></div>
+    </aside>
+
+    <aside class="notes-panel" id="notesPanel" aria-hidden="true" aria-label="演讲备注">
+      <div class="notes-head">
+        <strong>演讲备注</strong>
+        <button type="button" data-action="notes-close" aria-label="关闭演讲备注">×</button>
+      </div>
+      <div class="notes-content" id="notesContent"></div>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      const stage = document.getElementById("stage");
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const counter = document.getElementById("counter");
+      const progressBar = document.getElementById("progressBar");
+      const overview = document.getElementById("overview");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesPanel = document.getElementById("notesPanel");
+      const notesContent = document.getElementById("notesContent");
+      const ui = document.querySelector(".deck-ui");
+
+      let current = Math.min(Math.max((Number(location.hash.match(/slide-(\d+)/)?.[1]) || 1) - 1, 0), slides.length - 1);
+      let touchStartX = null;
+      let touchStartY = null;
+      let uiTimer = null;
+
+      const pad = (value) => String(value).padStart(2, "0");
+
+      function revealUI() {
+        if (!ui) return;
+        ui.classList.add("is-visible");
+        window.clearTimeout(uiTimer);
+        uiTimer = window.setTimeout(() => {
+          ui.classList.remove("is-visible");
+        }, 2800);
+      }
+
+      slides.forEach((slide, index) => {
+        const pageCounter = document.createElement("div");
+        pageCounter.className = "page-counter";
+        pageCounter.textContent = "P." + pad(index + 1) + " / " + pad(slides.length);
+        slide.appendChild(pageCounter);
+
+        const isActive = index === current;
+        slide.classList.toggle("is-active", isActive);
+        slide.classList.toggle("is-past", index < current);
+        slide.setAttribute("aria-hidden", isActive ? "false" : "true");
+      });
+
+      function buildOverview() {
+        overviewGrid.innerHTML = "";
+        slides.forEach((slide, index) => {
+          const tile = document.createElement("button");
+          tile.type = "button";
+          tile.className = "overview-tile";
+          if (slide.classList.contains("slide--dark")) tile.classList.add("is-dark");
+          if (index === current) tile.classList.add("is-current");
+          tile.innerHTML = "<b>" + pad(index + 1) + "</b><span>" + (slide.dataset.title || "Untitled") + "</span>";
+          tile.setAttribute("aria-label", "跳转到第 " + (index + 1) + " 页：" + slide.dataset.title);
+          tile.addEventListener("click", () => {
+            show(index);
+            closeOverview();
+          });
+          overviewGrid.appendChild(tile);
+        });
+      }
+
+      function updateNotes() {
+        const note = slides[current].querySelector(".speaker-notes");
+        notesContent.textContent = note ? note.textContent.trim() : "这一页没有备注。";
+      }
+
+      function show(index, updateHash = true) {
+        if (index < 0 || index >= slides.length) return;
+        if (index === current) {
+          updateNotes();
+          return;
+        }
+
+        const previous = slides[current];
+        previous.classList.remove("is-active");
+        previous.classList.add("is-past");
+        previous.setAttribute("aria-hidden", "true");
+
+        current = index;
+        const nextSlide = slides[current];
+        nextSlide.classList.remove("is-past");
+        nextSlide.classList.add("is-active");
+        nextSlide.setAttribute("aria-hidden", "false");
+
+        counter.textContent = pad(current + 1) + " / " + pad(slides.length);
+        progressBar.style.width = (((current + 1) / slides.length) * 100) + "%";
+        updateNotes();
+        buildOverview();
+
+        if (updateHash && !overview.classList.contains("is-open")) {
+          history.replaceState(null, "", "#slide-" + (current + 1));
+        }
+      }
+
+      function next() {
+        if (current < slides.length - 1) show(current + 1);
+      }
+
+      function prev() {
+        if (current > 0) show(current - 1);
+      }
+
+      function fitStage() {
+        const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+        stage.style.transform = "translate(-50%, -50%) scale(" + scale + ")";
+      }
+
+      function openOverview() {
+        buildOverview();
+        overview.classList.add("is-open");
+        overview.setAttribute("aria-hidden", "false");
+      }
+
+      function closeOverview() {
+        overview.classList.remove("is-open");
+        overview.setAttribute("aria-hidden", "true");
+      }
+
+      function toggleOverview() {
+        overview.classList.contains("is-open") ? closeOverview() : openOverview();
+      }
+
+      function toggleNotes() {
+        const isOpen = notesPanel.classList.toggle("is-open");
+        notesPanel.setAttribute("aria-hidden", isOpen ? "false" : "true");
+        if (isOpen) updateNotes();
+      }
+
+      function closeNotes() {
+        notesPanel.classList.remove("is-open");
+        notesPanel.setAttribute("aria-hidden", "true");
+      }
+
+      async function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+          } else {
+            await document.exitFullscreen();
+          }
+        } catch (error) {
+          // Fullscreen may require a direct user gesture or be blocked by the host.
+        }
+      }
+
+      function handleAction(action) {
+        if (action === "prev") prev();
+        if (action === "next") next();
+        if (action === "overview") toggleOverview();
+        if (action === "overview-close") closeOverview();
+        if (action === "notes") toggleNotes();
+        if (action === "notes-close") closeNotes();
+        if (action === "fullscreen") toggleFullscreen();
+      }
+
+      [ui, notesPanel, overview].forEach((surface) => {
+        surface.addEventListener("click", (event) => {
+          const button = event.target.closest("[data-action]");
+          if (button) handleAction(button.dataset.action);
+        });
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.target instanceof Element && event.target.matches("input, textarea, select")) return;
+
+        if (event.key === "Escape") {
+          closeOverview();
+          closeNotes();
+          return;
+        }
+
+        if (event.key === "n" || event.key === "N") {
+          event.preventDefault();
+          toggleNotes();
+          return;
+        }
+
+        if (event.key === "o" || event.key === "O") {
+          event.preventDefault();
+          toggleOverview();
+          return;
+        }
+
+        if (event.key === "f" || event.key === "F") {
+          event.preventDefault();
+          toggleFullscreen();
+          return;
+        }
+
+        if (overview.classList.contains("is-open")) return;
+
+        if (event.key === "ArrowRight" || event.key === "ArrowDown" || event.key === "PageDown" || event.key === " ") {
+          event.preventDefault();
+          next();
+        }
+
+        if (event.key === "ArrowLeft" || event.key === "ArrowUp" || event.key === "PageUp") {
+          event.preventDefault();
+          prev();
+        }
+
+        if (event.key === "Home") {
+          event.preventDefault();
+          show(0);
+        }
+
+        if (event.key === "End") {
+          event.preventDefault();
+          show(slides.length - 1);
+        }
+      });
+
+      stage.addEventListener("touchstart", (event) => {
+        const touch = event.changedTouches[0];
+        touchStartX = touch.clientX;
+        touchStartY = touch.clientY;
+      }, { passive: true });
+
+      stage.addEventListener("touchend", (event) => {
+        if (touchStartX === null) return;
+        const touch = event.changedTouches[0];
+        const dx = touch.clientX - touchStartX;
+        const dy = touch.clientY - touchStartY;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+          dx < 0 ? next() : prev();
+        }
+        touchStartX = null;
+        touchStartY = null;
+      }, { passive: true });
+
+      window.addEventListener("resize", fitStage);
+      window.addEventListener("pointermove", revealUI, { passive: true });
+      window.addEventListener("pointerdown", revealUI, { passive: true });
+      window.addEventListener("hashchange", () => {
+        const match = location.hash.match(/slide-(\d+)/);
+        if (match) {
+          const index = Number(match[1]) - 1;
+          if (index >= 0 && index < slides.length) show(index, false);
+        }
+      });
+
+      counter.textContent = pad(current + 1) + " / " + pad(slides.length);
+      progressBar.style.width = (((current + 1) / slides.length) * 100) + "%";
+      updateNotes();
+      buildOverview();
+      fitStage();
+      revealUI();
+    })();
+  </script>
+</body>
+</html>
