@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 390" role="img" aria-labelledby="title desc">
+  <title id="title">审批流程图局部修改前后对比</title>
+  <desc id="desc">修改前，审批不通过后直接结束；修改后，审批不通过后回到补材料，补完再重新审批。其余结构保持不变。</desc>
+  <defs>
+    <marker id="arrowGray" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#9aa1b1"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#e3002b"/>
+    </marker>
+    <style>
+      .label { font-family: "PingFang SC", "Hiragino Sans GB", sans-serif; }
+      .node { fill: #ffffff; stroke: #d5d9e1; stroke-width: 1.25; }
+      .node-text { font: 500 13px "PingFang SC", "Hiragino Sans GB", sans-serif; fill: #3d4052; }
+      .small { font: 400 10px "PingFang SC", "Hiragino Sans GB", sans-serif; fill: #9aa1b1; }
+      .row-label { font: 650 10px "PingFang SC", "Hiragino Sans GB", sans-serif; fill: #686e80; }
+      .connector { fill: none; stroke: #b8bdc8; stroke-width: 1.25; }
+      .connector-red { fill: none; stroke: #e3002b; stroke-width: 1.7; }
+      .node-red { fill: #fff8fa; stroke: #e3002b; stroke-width: 1.6; }
+      .node-text-red { font: 650 13px "PingFang SC", "Hiragino Sans GB", sans-serif; fill: #d40028; }
+    </style>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="759" height="389" rx="4" fill="#ffffff" stroke="#e2e5eb"/>
+
+  <g class="label">
+    <line x1="28" y1="35" x2="50" y2="35" stroke="#e3002b" stroke-width="2"/>
+    <text x="59" y="39" class="row-label">修改前</text>
+    <text x="113" y="39" class="small">“审批不通过”直接结束</text>
+  </g>
+
+  <g>
+    <rect class="node" x="35" y="72" width="92" height="36" rx="4"/>
+    <text class="node-text" x="81" y="95" text-anchor="middle">提交申请</text>
+
+    <rect class="node" x="158" y="72" width="92" height="36" rx="4"/>
+    <text class="node-text" x="204" y="95" text-anchor="middle">审核</text>
+
+    <rect class="node" x="300" y="72" width="90" height="36" rx="4"/>
+    <text class="node-text" x="345" y="95" text-anchor="middle">通过？</text>
+
+    <rect class="node" x="445" y="72" width="92" height="36" rx="4"/>
+    <text class="node-text" x="491" y="95" text-anchor="middle">归档</text>
+
+    <rect class="node" x="588" y="126" width="92" height="36" rx="4"/>
+    <text class="node-text" x="634" y="149" text-anchor="middle">结束</text>
+
+    <path class="connector" marker-end="url(#arrowGray)" d="M127 90 H158"/>
+    <path class="connector" marker-end="url(#arrowGray)" d="M250 90 H300"/>
+    <path class="connector" marker-end="url(#arrowGray)" d="M390 90 H445"/>
+    <path class="connector" marker-end="url(#arrowGray)" d="M345 108 V144 H588"/>
+
+    <text class="small" x="402" y="72">是</text>
+    <text class="small" x="352" y="128">否</text>
+  </g>
+
+  <line x1="28" y1="203" x2="732" y2="203" stroke="#e8eaef" stroke-width="1" stroke-dasharray="4 6"/>
+
+  <g class="label">
+    <line x1="28" y1="232" x2="50" y2="232" stroke="#e3002b" stroke-width="2"/>
+    <text x="59" y="236" class="row-label">修改后</text>
+    <text x="113" y="236" class="small">“审批不通过”回到“补材料”，补完再审批</text>
+  </g>
+
+  <g>
+    <rect class="node" x="35" y="250" width="92" height="36" rx="4"/>
+    <text class="node-text" x="81" y="273" text-anchor="middle">提交申请</text>
+
+    <rect class="node" x="158" y="250" width="92" height="36" rx="4"/>
+    <text class="node-text" x="204" y="273" text-anchor="middle">审核</text>
+
+    <rect class="node" x="300" y="250" width="90" height="36" rx="4"/>
+    <text class="node-text" x="345" y="273" text-anchor="middle">通过？</text>
+
+    <rect class="node" x="445" y="250" width="92" height="36" rx="4"/>
+    <text class="node-text" x="491" y="273" text-anchor="middle">归档</text>
+
+    <rect class="node-red" x="588" y="305" width="92" height="36" rx="4"/>
+    <text class="node-text-red" x="634" y="328" text-anchor="middle">补材料</text>
+
+    <path class="connector" marker-end="url(#arrowGray)" d="M127 268 H158"/>
+    <path class="connector" marker-end="url(#arrowGray)" d="M250 268 H300"/>
+    <path class="connector" marker-end="url(#arrowGray)" d="M390 268 H445"/>
+    <path class="connector-red" marker-end="url(#arrowRed)" d="M345 286 V323 H588"/>
+    <path class="connector-red" marker-end="url(#arrowRed)" d="M634 341 V369 H204 V286"/>
+
+    <text class="small" x="402" y="250">是</text>
+    <text class="small" x="352" y="304" fill="#d40028">否</text>
+    <text class="small" x="382" y="383" fill="#d40028">补完重审</text>
+  </g>
+
+  <g class="label">
+    <rect x="574" y="24" width="158" height="27" rx="2" fill="#fbe9ed"/>
+    <text x="586" y="42" class="small" fill="#c50024">目标改动：补材料回路</text>
+  </g>
+</svg>

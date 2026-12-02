@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 370" role="img" aria-labelledby="title desc">
+  <title id="title">Agent 数量与人的管理上限示意曲线</title>
+  <desc id="desc">概念曲线显示：增加 Agent 后，人能稳定接住的产出起初上升，随后受到检查、上下文和协调能力的限制，逐渐接近注意力上限。</desc>
+  <defs>
+    <linearGradient id="curveFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e3002b" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#e3002b" stop-opacity="0"/>
+    </linearGradient>
+    <marker id="axisArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#9aa1b1"/>
+    </marker>
+    <style>
+      .axis { fill: none; stroke: #b7bdc8; stroke-width: 1.1; }
+      .axis-text { font: 400 9px "PingFang SC", "Hiragino Sans GB", sans-serif; fill: #8f96a6; }
+      .note { font: 500 9px "PingFang SC", "Hiragino Sans GB", sans-serif; fill: #686e80; }
+      .strong { font: 650 10px "PingFang SC", "Hiragino Sans GB", sans-serif; fill: #c50024; }
+    </style>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="519" height="369" rx="4" fill="#ffffff" stroke="#e2e5eb"/>
+  <text x="31" y="35" class="strong">概念示意</text>
+  <text x="31" y="52" class="axis-text">不是容量承诺，而是管理瓶颈的示意</text>
+
+  <g>
+    <line class="axis" x1="61" y1="301" x2="479" y2="301" marker-end="url(#axisArrow)"/>
+    <line class="axis" x1="61" y1="301" x2="61" y2="78" marker-end="url(#axisArrow)"/>
+    <line x1="61" y1="126" x2="469" y2="126" stroke="#e7e9ee" stroke-width="1" stroke-dasharray="3 6"/>
+    <line x1="61" y1="202" x2="469" y2="202" stroke="#e7e9ee" stroke-width="1" stroke-dasharray="3 6"/>
+
+    <rect x="374" y="82" width="105" height="219" fill="#e3002b" opacity=".035"/>
+    <line x1="374" y1="82" x2="374" y2="301" stroke="#e3002b" stroke-width="1.2" stroke-dasharray="5 5"/>
+    <text x="386" y="98" class="strong">注意力上限</text>
+    <text x="386" y="112" class="axis-text">共享检查与协调资源</text>
+
+    <path d="M77 283 C126 269 165 236 210 202 C252 169 294 148 337 137 C375 128 407 128 441 134 L469 139 L469 301 L61 301 Z" fill="url(#curveFill)"/>
+    <path d="M77 283 C126 269 165 236 210 202 C252 169 294 148 337 137 C375 128 407 128 441 134 L469 139" fill="none" stroke="#e3002b" stroke-width="2.4" stroke-linecap="round"/>
+
+    <circle cx="119" cy="272" r="3.5" fill="#ffffff" stroke="#e3002b" stroke-width="2"/>
+    <circle cx="210" cy="202" r="3.5" fill="#ffffff" stroke="#e3002b" stroke-width="2"/>
+    <circle cx="337" cy="137" r="3.5" fill="#ffffff" stroke="#e3002b" stroke-width="2"/>
+
+    <text x="111" y="260" class="note">发任务</text>
+    <text x="216" y="190" class="note">看状态</text>
+    <text x="346" y="124" class="note">做验收</text>
+
+    <text x="59" y="327" class="axis-text" text-anchor="middle">少</text>
+    <text x="265" y="327" class="axis-text" text-anchor="middle">同时管理的 Agent 数量</text>
+    <text x="473" y="327" class="axis-text" text-anchor="end">多</text>
+
+    <text x="22" y="190" class="axis-text" text-anchor="middle" transform="rotate(-90 22 190)">人可稳定接住的产出</text>
+
+    <rect x="84" y="72" width="174" height="45" rx="3" fill="#f7f8fa"/>
+    <text x="98" y="90" class="note">瓶颈不是“再开一个窗口”</text>
+    <text x="98" y="105" class="axis-text">而是知道做到哪、能不能用、从哪查</text>
+  </g>
+</svg>

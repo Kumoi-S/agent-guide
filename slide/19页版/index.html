@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#242337">
+  <title>Agent 使用：从入门到进阶</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true">
+    <symbol id="i-model" viewBox="0 0 24 24">
+      <rect x="6" y="6" width="12" height="12" rx="3"></rect>
+      <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"></path>
+      <circle cx="12" cy="12" r="2.4"></circle>
+    </symbol>
+    <symbol id="i-context" viewBox="0 0 24 24">
+      <path d="M4 7.5 12 3l8 4.5-8 4.5-8-4.5Z"></path>
+      <path d="m4 12 8 4.5 8-4.5M4 16.5 12 21l8-4.5"></path>
+    </symbol>
+    <symbol id="i-tools" viewBox="0 0 24 24">
+      <path d="M14.5 6.5a4.5 4.5 0 0 1-5.7 5.7L4 17l3 3 4.8-4.8a4.5 4.5 0 0 1 5.7-5.7l2-2-2.2-2.2-2.8 1.2Z"></path>
+    </symbol>
+    <symbol id="i-skill" viewBox="0 0 24 24">
+      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"></path>
+      <path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v18h5.5a2.5 2.5 0 0 0 2.5-2.5v-13Z"></path>
+      <path d="m14.5 8 1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5L14.5 8Z"></path>
+    </symbol>
+    <symbol id="i-workspace" viewBox="0 0 24 24">
+      <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"></path>
+      <path d="M8 13h8M12 9v8"></path>
+    </symbol>
+    <symbol id="i-file" viewBox="0 0 24 24">
+      <path d="M6 2h8l4 4v16H6V2Z"></path>
+      <path d="M14 2v5h5M9 12h6M9 16h6"></path>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="m5 12 4.2 4.2L19 6.5"></path>
+    </symbol>
+    <symbol id="i-warning" viewBox="0 0 24 24">
+      <path d="M12 3 2.8 20h18.4L12 3Z"></path>
+      <path d="M12 9v4M12 17h.01"></path>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24">
+      <path d="M4 12h15M14 6l6 6-6 6"></path>
+    </symbol>
+    <symbol id="i-loop" viewBox="0 0 24 24">
+      <path d="M20 8a8 8 0 1 0 0 8M20 3v5h-5"></path>
+    </symbol>
+    <symbol id="i-branch" viewBox="0 0 24 24">
+      <circle cx="6" cy="5" r="2"></circle>
+      <circle cx="18" cy="7" r="2"></circle>
+      <circle cx="18" cy="18" r="2"></circle>
+      <path d="M6 7v5c0 3.3 2.7 6 6 6h4M8 10h6a4 4 0 0 0 4-4V7"></path>
+    </symbol>
+    <symbol id="i-target" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8"></circle>
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+    </symbol>
+    <symbol id="i-route" viewBox="0 0 24 24">
+      <circle cx="5" cy="6" r="2"></circle>
+      <circle cx="19" cy="18" r="2"></circle>
+      <path d="M7 6h4a3 3 0 0 1 3 3v6a3 3 0 0 0 3 3h0"></path>
+    </symbol>
+  </svg>
+
+  <div class="app">
+    <div class="stage" id="stage">
+      <main class="deck" id="deck">
+        <section class="slide slide--cover" aria-label="封面">
+          <div class="cover-grid" aria-hidden="true"></div>
+          <div class="cover-orbit cover-orbit--one" aria-hidden="true"></div>
+          <div class="cover-orbit cover-orbit--two" aria-hidden="true"></div>
+          <div class="cover-topline">
+            <span class="cover-rule"></span>
+            <span>内部实践分享</span>
+            <span class="cover-rule"></span>
+          </div>
+          <div class="cover-main">
+            <p class="cover-eyebrow">把一件工作交给 Agent，之后会发生什么？</p>
+            <h1 class="cover-title"><span>Agent</span> 使用</h1>
+            <p class="cover-subtitle">从入门到进阶</p>
+            <p class="cover-lead">一次关于委托、上下文与交付的实践分享</p>
+          </div>
+          <div class="cover-foot">
+            <span>面向已熟悉网页 AI、刚开始使用 Harness 的同事</span>
+            <span>正式内容约 45 分钟</span>
+          </div>
+          <p class="notes" hidden>开场不要把 Harness 讲成另一个聊天工具。先承认大家已有的网页 AI 经验，再提出今天的两问：Harness 额外给了什么；哪些做法会影响最后的交付。整场沿着一次委托往下走。</p>
+        </section>
+
+        <section class="slide" aria-label="今天讲什么">
+          <header class="slide-head">
+            <div class="brand">
+              <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>Agent 实践指南</span>
+            </div>
+            <span class="part-pill">路线图</span>
+            <span class="part-kicker">从网页 AI 到可交付的协作</span>
+          </header>
+          <div class="title-row">
+            <div>
+              <h2 class="slide-title">今天，沿着一次委托走完</h2>
+              <p class="slide-lead">先认识工作环境，再依次处理任务、信息和执行。</p>
+            </div>
+            <div class="question-pair" aria-label="贯穿全场的问题">
+              <span>问题一</span>
+              <b>多给了什么？</b>
+              <span>问题二</span>
+              <b>哪些做法决定交付？</b>
+            </div>
+          </div>
+          <div class="agenda-five">
+            <article class="agenda-item agenda-item--red">
+              <span class="agenda-no">01</span>
+              <h3>认识工作环境</h3>
+              <p>网页 AI 与 Harness<br>五个基本组件</p>
+            </article>
+            <article class="agenda-item agenda-item--blue">
+              <span class="agenda-no">02</span>
+              <h3>说清任务</h3>
+              <p>结构化交代<br>角色、返工与 Skill</p>
+            </article>
+            <article class="agenda-item agenda-item--teal">
+              <span class="agenda-no">03</span>
+              <h3>组织上下文</h3>
+              <p>按需加载<br>避免越装越乱</p>
+            </article>
+            <article class="agenda-item agenda-item--gold">
+              <span class="agenda-no">04</span>
+              <h3>接入执行</h3>
+              <p>工具、绘图与交付<br>模型请求去了哪里</p>
+            </article>
+            <article class="agenda-item agenda-item--navy">
+              <span class="agenda-no">05</span>
+              <h3>回到起点</h3>
+              <p>学习地图<br>下一次怎么试</p>
+            </article>
+          </div>
+          <footer class="slide-foot"><span>Agent 使用：从入门到进阶</span><span><b>02</b> / 19</span></footer>
+          <p class="notes" hidden>用一句话铺路线：今天不是功能巡游，而是看一次工作怎样从口头委托，走到一个能打开、能检查、能继续改的交付物。两问贯穿全场。</p>
+        </section>
+
+        <section class="slide slide--dark slide--section" aria-label="第一部分">
+          <span class="section-number" aria-hidden="true">01</span>
+          <div class="section-copy">
+            <p class="section-kicker">第一部分</p>
+            <h2><span>先看</span>工作环境</h2>
+            <p>网页 AI 已经能做事。<br>Harness 多出来的，是一个可以按工作需要配置、也与你共享的文件与工具环境。</p>
+            <div class="section-terms"><span>可定制</span><span>同环境</span><span>能执行</span></div>
+          </div>
+          <p class="notes" hidden>这一节只回答第一问，不展开架构。听众多半已经用过网页端的 Agent 模式，所以重点放在桌面端可以配置、可以访问本地环境这一层差异。</p>
+        </section>
+
+        <section class="slide" aria-label="网页 AI 与 Harness">
+          <header class="slide-head">
+            <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Agent 实践指南</span></div>
+            <span class="part-pill">01 认识工作环境</span>
+            <span class="part-kicker">问题一：多给了什么？</span>
+          </header>
+          <div class="title-row title-row--compact">
+            <div>
+              <h2 class="slide-title">多出来的，不只是聊天窗口</h2>
+              <p class="slide-lead">网页端也能分析文件。真正变化的是：它在一个怎样的环境里工作。</p>
+            </div>
+          </div>
+          <div class="compare-board">
+            <article class="compare-panel compare-panel--muted">
+              <div class="panel-label">网页 AI</div>
+              <div class="browser-shell">
+                <div class="browser-bar"><i></i><i></i><i></i><span>一次对话</span></div>
+                <div class="browser-body">
+                  <span class="flow-chip">上传资料</span>
+                  <span class="flow-arrow" aria-hidden="true">→</span>
+                  <span class="flow-chip">平台内处理</span>
+                  <span class="flow-arrow" aria-hidden="true">→</span>
+                  <span class="flow-chip">下载结果</span>
+                </div>
+              </div>
+              <div class="panel-footnotes">
+                <span>可访问 · 你主动提供的材料</span>
+                <span>可延续 · 通常以本轮对话为界</span>
+              </div>
+              <p class="panel-conclusion">你给什么，它才能看到什么。<br>能做什么，主要由平台提供的工具决定。</p>
+            </article>
+            <div class="compare-bridge" aria-hidden="true">
+              <span>多出来的</span>
+              <svg><use href="#i-arrow"></use></svg>
+              <b>可定制<br>共环境</b>
+            </div>
+            <article class="compare-panel compare-panel--harness">
+              <div class="panel-label">Harness</div>
+              <div class="workspace-shell">
+                <div class="workspace-top"><span>工作目录</span><span class="live-dot">已连接</span></div>
+                <div class="workspace-map">
+                  <span class="workspace-node"><svg><use href="#i-file"></use></svg>项目资料</span>
+                  <span class="workspace-line"></span>
+                  <span class="workspace-node workspace-node--accent"><svg><use href="#i-tools"></use></svg>工具与权限</span>
+                  <span class="workspace-line"></span>
+                  <span class="workspace-node"><svg><use href="#i-check"></use></svg>源文件 / 结果</span>
+                </div>
+              </div>
+              <div class="panel-footnotes panel-footnotes--dark">
+                <span>可访问 · 授权目录与项目资料</span>
+                <span>可延续 · 源文件、记录与规则留在工作区</span>
+              </div>
+              <p class="panel-conclusion">能看什么、能改什么、在哪里执行，<br>都可以围绕这件工作来配置。</p>
+            </article>
+          </div>
+          <div class="key-strip">真正的差别不是“会不会聊天”，而是它能不能在你的工作环境里，把事情做完。</div>
+          <footer class="slide-foot"><span>Agent 使用：从入门到进阶</span><span><b>04</b> / 19</span></footer>
+          <p class="notes" hidden>别把网页端说成落后版本。它也能处理附件、执行代码。桌面 Harness 的价值是可配置性，以及与本地工作目录、工具和权限共享同一个环境。这一页只要让听众理解“工作环境”四个字。</p>
+        </section>
+
+        <section class="slide" aria-label="Harness 的五个基本组件">
+          <header class="slide-head">
+            <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Agent 实践指南</span></div>
+            <span class="part-pill">01 认识工作环境</span>
+            <span class="part-kicker">先认零件，再谈方法</span>
+          </header>
+          <div class="title-row title-row--compact">
+            <div>
+              <h2 class="slide-title">一个 Harness，五个要认识的部分</h2>
+              <p class="slide-lead">模型是大脑；其余部分，决定它能不能把活干完。</p>
+            </div>
+          </div>
+          <div class="component-row">
+            <article class="component-card component-card--red">
+              <div class="component-icon"><svg><use href="#i-model"></use></svg></div>
+              <span class="component-en">MODEL</span>
+              <h3>模型</h3>
+              <p>理解要求、分析问题、做判断。</p>
+              <small class="component-example">例如：按任务选合适档位的模型</small>
+              <span class="component-like">像大脑</span>
+            </article>
+            <article class="component-card component-card--blue">
+              <div class="component-icon"><svg><use href="#i-context"></use></svg></div>
+              <span class="component-en">CONTEXT</span>
+              <h3>上下文</h3>
+              <p>指令、历史、资料和当前任务状态。</p>
+              <small class="component-example">例如：先确认哪份资料最新</small>
+              <span class="component-like">像桌面上的材料</span>
+            </article>
+            <article class="component-card component-card--teal">
+              <div class="component-icon"><svg><use href="#i-tools"></use></svg></div>
+              <span class="component-en">TOOLS</span>
+              <h3>工具</h3>
+              <p>读改文件、执行命令、打开浏览器。</p>
+              <small class="component-example">例如：打开源文件，只改一条分支</small>
+              <span class="component-like">像双手</span>
+            </article>
+            <article class="component-card component-card--gold">
+              <div class="component-icon"><svg><use href="#i-skill"></use></svg></div>
+              <span class="component-en">SKILL</span>
+              <h3>Skill</h3>
+              <p>把反复使用的方法和规则写下来。</p>
+              <small class="component-example">例如：生成待办前先找缺失项</small>
+              <span class="component-like">像岗位手册</span>
+            </article>
+            <article class="component-card component-card--navy">
+              <div class="component-icon"><svg><use href="#i-workspace"></use></svg></div>
+              <span class="component-en">WORKSPACE</span>
+              <h3>工作区与权限</h3>
+              <p>能进哪些目录、能调用什么、谁确认。</p>
+              <small class="component-example">例如：只授权当前项目目录</small>
+              <span class="component-like">像办公场所</span>
+            </article>
+          </div>
+          <div class="component-thread" aria-hidden="true"><span>目标</span><i></i><span>执行</span><i></i><span>结果</span></div>
+          <div class="key-strip">同样一个模型，换一套上下文、工具和权限，最后能交付的东西会完全不同。</div>
+          <footer class="slide-foot"><span>Agent 使用：从入门到进阶</span><span><b>05</b> / 19</span></footer>
+          <p class="notes" hidden>这五个组件后面都会用到，先建立地图。提示词属于上下文；Skill 是可复用的方法与规则；工具负责行动；工作区与权限决定它能接触什么。不要在这一页深入每项实现。</p>
+        </section>
+
+        <section class="slide slide--dark slide--section" aria-label="第二部分">
+          <span class="section-number" aria-hidden="true">02</span>
+          <div class="section-copy">
+            <p class="section-kicker">第二部分 · PROMPT ENGINEERING</p>
+            <h2><span>先把</span>任务说清楚</h2>
+            <p>Prompt 不是一句咒语，而是一份让 Agent 能判断、能执行、能被验收的交接说明。</p>
+            <div class="section-terms"><span>目标</span><span>信息</span><span>交付</span><span>验收</span></div>
+          </div>
+          <p class="notes" hidden>从这一节开始，把视角从工具切到工作本身。听众最熟悉“写提示词”，所以先接住已有经验，再把 Prompt 重新定义成一份交接说明。</p>
+        </section>
+
+        <section class="slide" aria-label="如何交代一项工作">
+          <header class="slide-head">
+            <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Agent 实践指南</span></div>
+            <span class="part-pill">02 说清任务</span>
+            <span class="part-kicker">Prompt 是一份交接说明</span>
+          </header>
+          <div class="title-row title-row--compact">
+            <div>
+              <h2 class="slide-title">像交接给新同事一样，交代一件工作</h2>
+              <p class="slide-lead">如果对方不熟悉这个项目，我必须先讲清什么？</p>
+            </div>
+            <div class="margin-note">先想检查<br>再写要求</div>
+          </div>
+          <div class="brief-layout">
+            <article class="brief-sheet">
+              <div class="brief-sheet-head">
+                <span>任务委托单</span>
+                <span class="brief-stamp">可验收</span>
+              </div>
+              <dl class="brief-fields">
+                <div class="brief-field">
+                  <dt><span>做什么</span><small>目标与动作</small></dt>
+                  <dd>把项目周报整理成给项目负责人看的进度简报。</dd>
+                </div>
+                <div class="brief-field">
+                  <dt><span>需要知道什么</span><small>材料与边界</small></dt>
+                  <dd>哪份资料最新；哪些结论已确认；哪些内容不能外发。</dd>
+                </div>
+                <div class="brief-field">
+                  <dt><span>最后交什么</span><small>用途决定形式</small></dt>
+                  <dd>一页摘要；风险放前面；待办带责任人和截止时间。</dd>
+                </div>
+                <div class="brief-field">
+                  <dt><span>怎么检查</span><small>提前说验收</small></dt>
+                  <dd>缺责任人或截止时间的，统一标成「待确认」。</dd>
+                </div>
+              </dl>
+            </article>
+            <aside class="brief-aside">
+              <div class="aside-step"><b>01</b><span>先说要做什么</span></div>
+              <div class="aside-step"><b>02</b><span>再说需要哪些信息</span></div>
+              <div class="aside-step"><b>03</b><span>把交付物和用途绑在一起</span></div>
+              <div class="aside-step aside-step--accent"><b>04</b><span>把验收标准放进来</span></div>
+              <p class="aside-note">“我说清楚了吗？”<br>比“我写得够不够长？”更有用。</p>
+            </aside>
+          </div>
+          <footer class="slide-foot"><span>Agent 使用：从入门到进阶</span><span><b>07</b> / 19</span></footer>
+          <p class="notes" hidden>这一段用自己的经验开场：如果今天把工作交给一位不熟悉项目的新同事，我会先说清目标、最新材料、已定与未定、交付形式和检查标准。尤其是“我会怎么检查”，最好在任务开始前说，而不是拿到结果后再补。</p>
+        </section>
+
+        <section class="slide" aria-label="三种交代方式实验">
+          <header class="slide-head">
+            <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Agent 实践指南</span></div>
+            <span class="part-pill">02 说清任务</span>
+            <span class="part-kicker">同一个任务，三个入口</span>
+          </header>
+          <div class="title-row title-row--compact">
+            <div>
+              <h2 class="slide-title">同一件工作，三种交代，六次运行</h2>
+              <p class="slide-lead">固定材料、环境和工具，只改变“怎样把要求交给它”。</p>
+            </div>
+          </div>
+          <div class="experiment-table" role="table" aria-label="Prompt 实验设计">
+            <div class="experiment-head" role="row">
+              <span role="columnheader">条件</span>
+              <span role="columnheader"><b>A</b> 一句话许愿</span>
+              <span role="columnheader"><b>B</b> 结构化 Prompt</span>
+              <span role="columnheader"><b>C</b> 短指令 + Skill</span>
+            </div>
+            <div class="experiment-row" role="row">
+              <span class="row-label" role="rowheader">给 Agent 什么</span>
+              <span role="cell">“把这份周报整理一下。”</span>
+              <span role="cell">目标、资料、要求、交付、验收。</span>
+              <span role="cell">同一套规则放进 Skill，点名使用。</span>
+            </div>
+            <div class="experiment-row" role="row">
+              <span class="row-label" role="rowheader">模型 1</span>
+              <span class="run-cell" role="cell">独立会话</span>
+              <span class="run-cell" role="cell">独立会话</span>
+              <span class="run-cell run-cell--accent" role="cell">独立会话</span>
+            </div>
+            <div class="experiment-row" role="row">
+              <span class="row-label" role="rowheader">模型 2</span>
+              <span class="run-cell" role="cell">独立会话</span>
+              <span class="run-cell" role="cell">独立会话</span>
+              <span class="run-cell run-cell--accent" role="cell">独立会话</span>
+            </div>
+          </div>
+          <div class="experiment-controls">
+            <span>固定不变</span>
+            <b>同一份原始材料</b>
+            <b>同一套 Harness 配置</b>
+            <b>每组独立会话</b>
+          </div>
+          <div class="observation-row">
+            <div><span>看要求</span><b>是否真正落到产物里</b></div>
+            <div><span>看返工</span><b>拿到手还要改哪一处</b></div>
+            <div><span>看稳定</span><b>两个模型是否一致</b></div>
+          </div>
+          <footer class="slide-foot"><span>Agent 使用：从入门到进阶</span><span><b>08</b> / 19</span></footer>
+          <p class="notes" hidden>实验不是比“谁写得长”，而是看同样的要求有没有进入产物。C 组要和 B 组尽量对齐同一套规则，否则比较的就不只是封装形式。实际结果现场再打开，找一句真实变化，不要只讲总评。</p>
+        </section>
+
+        <section class="slide" aria-label="角色设定的作用">
+          <header class="slide-head">
+            <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Agent 实践指南</span></div>
+            <span class="part-pill">02 说清任务</span>
+            <span class="part-kicker">实验等待时可插入</span>
+          </header>
+          <div class="title-row title-row--compact">
+            <div>
+              <h2 class="slide-title">给它一个角色，有用吗？</h2>
+              <p class="slide-lead">角色可以改变视角，但它补不了没有交代的任务信息。</p>
+            </div>
+          </div>
+          <div class="role-layout">
+            <div class="role-quote">
+              <span class="role-label">只改这一句</span>
+              <blockquote>“你是一位有十年经验的<br>产品经理。”</blockquote>
+              <div class="role-fixed">
+                <span>其余保持不变</span>
+                <b>任务 · 资料 · 工具 · 验收</b>
+              </div>
+            </div>
+            <div class="role-observations">
+              <p class="observation-title">不要只听口气，看看产物里真正变了什么。</p>
+              <div class="role-axis">
+                <span>措辞</span><i></i><b>说法更像谁</b>
+              </div>
+              <div class="role-axis">
+                <span>判断</span><i></i><b>先关注哪些问题</b>
+              </div>
+              <div class="role-axis">
+                <span>取舍</span><i></i><b>留下什么、舍掉什么</b>
+              </div>
+              <div class="role-test">
+                <svg><use href="#i-warning"></use></svg>
+                <p><b>如果三项都没变，</b>那它更像一层语气皮肤，而不是能力增强。</p>
+              </div>
+            </div>
+          </div>
+          <footer class="slide-foot"><span>Agent 使用：从入门到进阶</span><span><b>09</b> / 19</span></footer>
+          <p class="notes" hidden>角色描述容易让人产生“加了专业身份就变强”的错觉。用同一模型、只改角色来观察：措辞、关注点、取舍有没有真的变化。没变化也要照实讲，这本身就是有用结论。</p>
+        </section>
+
+        <section class="slide" aria-label="两种返工方式">
+          <header class="slide-head">
+            <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Agent 实践指南</span></div>
+            <span class="part-pill">02 说清任务</span>
+            <span class="part-kicker">结果不对时，先判断原因</span>
+          </header>
+          <div class="title-row title-row--compact">
+            <div>
+              <h2 class="slide-title">要返工，先分清该改哪一层</h2>
+              <p class="slide-lead">是原来的要求漏了，还是任务进行中出现了新情况？</p>
+            </div>
+          </div>
+          <div class="fork-layout">
+            <div class="fork-origin"><span>产物不对</span></div>
+            <article class="fork-path fork-path--prompt">
+              <div class="fork-head"><span class="fork-index">回上游</span><h3>改原 Prompt，再重跑</h3></div>
+              <ul>
+                <li>一开始就该交代，漏说了</li>
+                <li>下次同类任务还要遵守</li>
+                <li>需要验证稳定复现</li>
+              </ul>
+              <p class="fork-example"><span>例如</span>补一条“缺项统一标待确认”，下次同类材料不用再提醒。</p>
+              <p>留下的是可复用规则。</p>
+            </article>
+            <article class="fork-path fork-path--session">
+              <div class="fork-head"><span class="fork-index">留在现场</span><h3>原会话里继续改</h3></div>
+              <ul>
+                <li>刚刚出现了新情况</li>
+                <li>基本满意，只改一处</li>
+                <li>在已有产物上做局部调整</li>
+              </ul>
+              <p class="fork-example"><span>例如</span>只想把标题改短，就在当前产物上继续，不重跑整份任务。</p>
+              <p>留下的是当前交付。</p>
+            </article>
+          </div>
+          <div class="two-checks">
+            <span><svg><use href="#i-check"></use></svg>目标问题修了吗？</span>
+            <span><svg><use href="#i-check"></use></svg>原来做对的地方，有没有被改坏？</span>
+          </div>
+          <footer class="slide-foot"><span>Agent 使用：从入门到进阶</span><span><b>10</b> / 19</span></footer>
+          <p class="notes" hidden>大多数人习惯在对话里一路“再改一下”。先停下来分类：如果一开始就漏说，而且下次还要复用，就回到原 Prompt 重跑；如果只是新变化或局部调整，就留在当前会话。两种路径都要回头检查有没有丢掉原来做对的部分。</p>
+        </section>
+
+        <section class="slide" aria-label="Skill 的作用">
+          <header class="slide-head">
+            <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Agent 实践指南</span></div>
+            <span class="part-pill">02 说清任务</span>
+            <span class="part-kicker">把一次性的话，变成可复用方法</span>
+          </header>
+          <div class="title-row title-row--compact">
+            <div>
+              <h2 class="slide-title">一句话背后，能不能带走一整套要求？</h2>
+              <p class="slide-lead">Skill 把下次还会用到的判断和步骤，搬到对话外面。</p>
+            </div>
+          </div>
+          <div class="skill-layout">
+            <div class="skill-prompt-side">
+              <div class="mini-chat">
+                <span class="mini-chat-user">按交接规范，给我一份待办清单。</span>
+                <span class="mini-chat-agent">好。我会先检查缺失项。</span>
+              </div>
+              <div class="skill-connector"><span>只发了一句话</span><svg><use href="#i-arrow"></use></svg></div>
+              <div class="skill-use-list">
+                <div><b>什么时候用</b><span>从交接记录生成待办清单</span></div>
+                <div><b>先做什么</b><span>先找缺责任人与截止时间的事项</span></div>
+                <div><b>最后交什么</b><span>带「待确认」标记的清单</span></div>
+              </div>
+            </div>
+            <article class="code-sheet">
+              <div class="code-sheet-head"><span class="file-dot"></span><span>SKILL.md</span><span class="code-badge">可复用</span></div>
+              <pre><code><span class="code-key">name:</span> handoff-checklist
+<span class="code-key">description:</span> 从交接记录生成待办清单；
+  缺失责任人或截止时间时先问一轮。
+
+<span class="code-comment"># 工作方式</span>
+<span class="code-num">1.</span> 先找缺责任人与截止时间的事项
+<span class="code-num">2.</span> 集中问一轮，不逐条追问
+<span class="code-num">3.</span> 未确认项统一标「待确认」</code></pre>
+              <div class="code-sheet-foot">下次换一份同类材料，仍然从同一套方法开始。</div>
+              <div class="code-insight"><span>复用边界</span>只放同类任务都成立的要求；一次性的变化留在这次对话里。</div>
+            </article>
+          </div>
+          <footer class="slide-foot"><span>Agent 使用：从入门到进阶</span><span><b>11</b> / 19</span></footer>
+          <p class="notes" hidden>这里从第三组实验回看：发的是一句短指令，但要求为什么还在？因为可复用的部分被放进了 Skill。打开 SKILL.md，先看 description 怎么描述适用场景，再看正文先做什么、何时问人、交付什么。</p>
+        </section>
+
+        <section class="slide" aria-label="从返工中形成 Skill">
+          <header class="slide-head">
+            <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Agent 实践指南</span></div>
+            <span class="part-pill">02 说清任务</span>
+            <span class="part-kicker">Reflect 小实验</span>
+          </header>
+          <div class="title-row title-row--compact">
+            <div>
+              <h2 class="slide-title">Skill 不是写出来的，是从返工里留下的</h2>
+              <p class="slide-lead">把“这次为什么改”变成“下次不用再提醒”。</p>
+            </div>
+          </div>
+          <div class="skill-loop">
+            <article class="loop-step">
+              <span class="loop-no">01</span>
+              <svg><use href="#i-branch"></use></svg>
+              <h3>对比</h3>
+              <p>摆出改前 / 改后的 Prompt 和两份产物，问 Agent：我到底改了什么？</p>
+            </article>
+            <span class="loop-arrow" aria-hidden="true"></span>
+            <article class="loop-step">
+              <span class="loop-no">02</span>
+              <svg><use href="#i-file"></use></svg>
+              <h3>提炼</h3>
+              <p>只留下下次同类任务还会用到的判断、步骤和交付要求。</p>
+            </article>
+            <span class="loop-arrow" aria-hidden="true"></span>
+            <article class="loop-step loop-step--strong">
+              <span class="loop-no">03</span>
+              <svg><use href="#i-check"></use></svg>
+              <h3>验证</h3>
+              <p>换材料、开新会话；一组点名用 Skill，看上次漏掉的地方这次有没有补上。</p>
+            </article>
+          </div>
+          <div class="keep-drop">
+            <div class="keep-drop-col keep-drop-col--drop">
+              <span>只适用于这次</span>
+              <p>“今天先发给客户预览”</p>
+              <p>“这一版把标题改短”</p>
+            </div>
+            <div class="keep-drop-col keep-drop-col--keep">
+              <span>下次还会用</span>
+              <p>“缺截止时间必须标待确认”</p>
+              <p>“先集中问一轮，再生成清单”</p>
+            </div>
+            <div class="keep-drop-note">写出来，不代表下次会用。<br><b>必须用一份新任务验证。</b></div>
+          </div>
+          <footer class="slide-foot"><span>Agent 使用：从入门到进阶</span><span><b>12</b> / 19</span></footer>
+          <p class="notes" hidden>这一段的核心是“从真实纠正里提炼”。先让 Agent 回顾两份版本，再检查草稿有没有把只适用于这一次的要求也写进去。最后一定要换一份同类材料、开新会话验证，不然只是在检查它会不会写文档。</p>
+        </section>
+
+        <section class="slide" aria-label="Skill 数量与上下文">
+          <header class="slide-head">
+            <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Agent 实践指南</span></div>
+            <span class="part-pill">03 组织上下文</span>
+            <span class="part-kicker">多不等于强</span>
+          </header>
+          <div class="title-row title-row--compact">
+            <div>
+              <h2 class="slide-title">Skill 越多，不一定越强</h2>
+              <p class="slide-lead">窗口没满，模型也可能已经抓错重点。</p>
+            </div>
+          </div>
+          <div class="skills-data-layout">
+            <article class="chart-panel">
+              <div class="chart-kpi">
+                <span>人工筛选的 Skill</span>
+                <p><b>33.9%</b><i>→</i><strong>50.5%</strong></p>
+                <small>平均通过率，+16.6 个百分点</small>
+              </div>
+              <div class="bar-chart" aria-label="不同 Skill 方案的通过率增益">
+                <div class="bar-row"><span>人工筛选</span><i style="--bar:77%"></i><b>+16.6</b></div>
+                <div class="bar-row"><span>更聚焦 · A</span><i style="--bar:88%"></i><b>+19.0</b></div>
+                <div class="bar-row"><span>更聚焦 · B</span><i style="--bar:100%"></i><b>+21.5</b></div>
+                <div class="bar-row bar-row--weak"><span>面面俱到</span><i style="--bar:3.2%"></i><b>+0.7</b></div>
+              </div>
+              <p class="chart-takeaway"><span>看什么</span>这份 Skill 与当前任务是否相关，以及它是否真的进入了本轮上下文。</p>
+              <p class="chart-note">“面面俱到”组只有 5 个任务，样本很小，不能直接外推。但它提醒我们：内容更聚焦，收益反而可能更大。</p>
+            </article>
+            <aside class="context-health">
+              <span class="context-health-label">Context Rot</span>
+              <h3>上下文用起来<br>越来越不顺</h3>
+              <div class="context-stack" aria-label="上下文里混入无关内容的示意">
+                <span class="context-chip context-chip--main">本轮任务规范</span>
+                <span class="context-chip context-chip--main">最新周报</span>
+                <span class="context-chip context-chip--noise">无关 Skill · 12</span>
+                <span class="context-chip context-chip--noise">旧要求 · 5</span>
+                <span class="context-chip context-chip--conflict">两条规则冲突</span>
+              </div>
+              <div class="context-equals">
+                <span>装上 ≠ 被选中</span>
+                <span>写入 ≠ 真正进入本轮</span>
+              </div>
+            </aside>
+          </div>
+          <p class="source-note">数据来源：SkillsBench v4，表 2、表 9。数字会随任务、模型和配置变化。</p>
+          <footer class="slide-foot"><span>Agent 使用：从入门到进阶</span><span><b>13</b> / 19</span></footer>
+          <p class="notes" hidden>这一页先回答问题“装几十个 Skill 会不会更强”。SkillsBench v4 的结果说明，人工筛选的 Skill 有收益，但内容更聚焦的组收益更大，面面俱到的组反而很小。再补一层 Context Rot：无关内容也会抢占注意力。强调装上不等于本轮真的加载。</p>
+        </section>
+
+        <section class="slide" aria-label="手动调用 Skill">
+          <header class="slide-head">
+            <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Agent 实践指南</span></div>
+            <span class="part-pill">03 组织上下文</span>
+            <span class="part-kicker">有些方法，只在需要时打开</span>
+          </header>
+          <div class="title-row title-row--compact">
+            <div>
+              <h2 class="slide-title">有些 Skill，应该由你点名</h2>
+              <p class="slide-lead">不希望模型一碰到点子就自动进入某种工作方式？</p>
+            </div>
+          </div>
+          <div class="invoke-layout">
+            <article class="config-card">
+              <div class="config-head"><span class="file-dot"></span>SKILL.md</div>
+              <pre><code><span class="code-key">name:</span> grilling
+<span class="code-key">description:</span> 先问一轮，把需求问清楚
+<span class="code-key">disable-model-invocation:</span> <mark>true</mark>
+
+<span class="code-comment"># 工作方式</span>
+每轮只问最关键的 1–3 个问题；
+等我回答后，再继续下一步。</code></pre>
+            </article>
+            <div class="invoke-choice">
+              <div class="invoke-row invoke-row--off">
+                <span>模型自动选用</span>
+                <b>关闭</b>
+              </div>
+              <div class="invoke-row invoke-row--on">
+                <span>由人主动调用</span>
+                <code>/skill:grilling</code>
+              </div>
+              <div class="dialogue-card">
+                <p><span>Agent</span>先确认一件事：这次简报给谁看？</p>
+                <p><span>你</span>项目负责人。</p>
+                <p><span>Agent</span>收到。接下来再确认时效和风险口径。</p>
+              </div>
+              <p class="invoke-note">一个好的 Skill，不只写知识，也在规定“怎么跟你配合”。</p>
+            </div>
+          </div>
+          <div class="invoke-bottom-note">自动选用适合稳定流程；会改变对话节奏的方法，交给人在合适的时候打开。</div>
+          <footer class="slide-foot"><span>Agent 使用：从入门到进阶</span><span><b>14</b> / 19</span></footer>
+          <p class="notes" hidden>以 Pi 的 Skill 配置为例：把 disable-model-invocation 设成 true，模型不会自动选用，但人可以主动用 /skill:名称 调用。接着打开 grilling，让听众看它先问什么、什么时候停下来等人回答。重点不是某个具体工具，而是：交互方式也能写进 Skill。</p>
+        </section>
+
+        <section class="slide slide--dark slide--section" aria-label="第三部分">
+          <span class="section-number" aria-hidden="true">03</span>
+          <div class="section-copy">
+            <p class="section-kicker">第三部分 · HARNESS ENGINEERING</p>
+            <h2><span>让它</span>真正做完</h2>
+            <p>工具、文件、执行和请求线路，决定一份结果能不能落地，也决定它能不能被检查。</p>
+            <div class="section-terms"><span>工具执行</span><span>源文件</span><span>请求线路</span><span>权限</span></div>
+          </div>
+          <p class="notes" hidden>Prompt 和上下文解决“它知道什么、要做什么”，Harness 这部分解决“它到底做了什么、结果在哪里、请求经过了谁”。现场演示要聚焦可核对的变化。</p>
+        </section>
+
+        <section class="slide" aria-label="流程图局部修改">
+          <header class="slide-head">
+            <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Agent 实践指南</span></div>
+            <span class="part-pill">04 接入执行</span>
+            <span class="part-kicker">现场只改一处</span>
+          </header>
+          <div class="title-row title-row--compact">
+            <div>
+              <h2 class="slide-title">改一处，重开源文件走一遍</h2>
+              <p class="slide-lead">不只看截图像不像，要打开可编辑源文件，沿着分支检查。</p>
+            </div>
+          </div>
+          <div class="flow-demo-layout">
+            <div class="flow-copy">
+              <span class="demo-tag">修改指令</span>
+              <p class="flow-request">“审批不通过”现在直接结束。<br>改成：先回到“补材料”，补完以后重新审批。</p>
+              <div class="flow-scope">
+                <span>只改这一处</span>
+                <b>节点 + 两条连线</b>
+              </div>
+              <p class="flow-tool-note">Draw.io / Excalidraw 可做对照，现场不跑完整评测。</p>
+            </div>
+            <figure class="flow-figure">
+              <img src="assets/workflow-edit.svg" alt="审批流程图局部修改前后对比：修改前不通过直接结束，修改后回到补材料再重新审批。">
+              <figcaption><span>红色</span>为目标改动；灰色为未要求改动的结构。</figcaption>
+            </figure>
+          </div>
+          <div class="verify-row">
+            <span><b>01</b>目标那一处改了吗</span>
+            <span><b>02</b>相邻分支有没有被带动</span>
+            <span><b>03</b>源文件还能继续编辑吗</span>
+          </div>
+          <footer class="slide-foot"><span>Agent 使用：从入门到进阶</span><span><b>16</b> / 19</span></footer>
+          <p class="notes" hidden>现场把图生成出来之后，不要只看预览。打开源文件，从“审批不通过”这条线走一遍，确认进入了补材料、再回到审批；同时看旁边要求不改的分支有没有被移动或删掉。这个动作就是“检查交付”。</p>
+        </section>
+
+        <section class="slide" aria-label="模型请求与数据安全">
+          <header class="slide-head">
+            <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Agent 实践指南</span></div>
+            <span class="part-pill">04 接入执行</span>
+            <span class="part-kicker">工具在本机，模型在远端</span>
+          </header>
+          <div class="title-row title-row--compact">
+            <div>
+              <h2 class="slide-title">文件没上传，不等于没离开电脑</h2>
+              <p class="slide-lead">工作区里的文件由工具读取；相关内容仍会随模型请求发出去。</p>
+            </div>
+          </div>
+          <div class="routing-layout">
+            <figure class="routing-figure">
+              <img src="assets/model-route.svg" alt="本地工作区经 Harness、模型网关到达远端模型的请求路径示意图。">
+              <figcaption>线路示意 · 以 Magpie 一类模型网关为例</figcaption>
+            </figure>
+            <aside class="routing-questions">
+              <p class="routing-title">演示内部资料前，先问三个问题</p>
+              <div><span>01</span><p>请求最后<br>到了哪里？</p></div>
+              <div><span>02</span><p>用的是哪个<br>账号的额度？</p></div>
+              <div class="routing-question--strong"><span>03</span><p>这条线路<br>能不能放？</p></div>
+            </aside>
+          </div>
+          <div class="security-strip">
+            <svg><use href="#i-warning"></use></svg>
+            <p><b>先确认线路，再使用内部材料。</b>需要脱敏时，替换名字和编号，但保留任务依赖的业务关系。</p>
+          </div>
+          <footer class="slide-foot"><span>Agent 使用：从入门到进阶</span><span><b>17</b> / 19</span></footer>
+          <p class="notes" hidden>这一页和信息安全有关，但不要讲成抽象原则。工具在本地执行，模型可能通过网关调用远端。文件不用手动上传，不代表内容不会进入请求。演示前先确认线路和账号，再决定材料是否可用；脱敏时保留业务关系，否则任务本身会失真。</p>
+        </section>
+
+        <section class="slide" aria-label="Agent 学习地图">
+          <header class="slide-head">
+            <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Agent 实践指南</span></div>
+            <span class="part-pill">05 回到起点</span>
+            <span class="part-kicker">从一份交付到多 Agent 协作</span>
+          </header>
+          <div class="title-row title-row--compact">
+            <div>
+              <h2 class="slide-title">Agent 变多后，瓶颈回到人</h2>
+              <p class="slide-lead">发任务越来越容易，知道做到哪、能不能用，反而更难。</p>
+            </div>
+          </div>
+          <div class="learning-layout">
+            <figure class="curve-figure">
+              <img src="assets/learning-curve.svg" alt="概念示意曲线：Agent 数量增加后，人可管理的产出逐渐遇上注意力上限。">
+              <figcaption>概念示意 · 参考 Poteto 关于 Agent Trust 的讨论重新绘制</figcaption>
+            </figure>
+            <div class="learning-map">
+              <div class="learning-intro">为什么从 1 个到多个 Agent，不只是多开几个窗口？</div>
+              <div class="learning-step">
+                <span>01</span>
+                <div><b>结果可验证</b><p>知道什么算完成，能从结果反查过程。</p></div>
+              </div>
+              <div class="learning-step">
+                <span>02</span>
+                <div><b>规则可沉淀</b><p>把团队判断、模板和知识留在项目里。</p></div>
+              </div>
+              <div class="learning-step">
+                <span>03</span>
+                <div><b>上下文可管理</b><p>该给的给到，该退场的退场。</p></div>
+              </div>
+              <div class="learning-step">
+                <span>04</span>
+                <div><b>多 Agent 可编排</b><p>分工、交接、状态和异常都能追踪。</p></div>
+              </div>
+              <div class="today-marker"><b>今天在这里</b><span>先把一件工作交清楚，并完成检查。</span></div>
+            </div>
+          </div>
+          <footer class="slide-foot"><span>Agent 使用：从入门到进阶</span><span><b>18</b> / 19</span></footer>
+          <p class="notes" hidden>用这条曲线把后面要学的东西收进来。不要把它讲成人人都一样的门槛，也不要拿某个数字当标准。真正的转变是：从自己做完，到发任务、看状态、做验收、管上下文。今天只到第一阶段，但第一阶段已经能产生实在收益。</p>
+        </section>
+
+        <section class="slide slide--dark slide--closing" aria-label="结语">
+          <div class="closing-copy">
+            <p class="closing-kicker">下一次，从一张可验收的委托单开始</p>
+            <h2>说清楚。<br>给正确。<br><span>让它做。</span><br>再检查。</h2>
+          </div>
+          <div class="closing-side">
+            <div class="closing-steps">
+              <span><b>01</b>挑一件常做、容易检查的事</span>
+              <span><b>02</b>先写清交付与验收</span>
+              <span><b>03</b>只把这次需要的信息放进来</span>
+              <span><b>04</b>打开产物，按标准走一遍</span>
+            </div>
+            <p class="closing-punchline">不用一下快十倍。<br>有一个环节真的省了，<br>就值得继续。</p>
+          </div>
+          <div class="closing-foot"><span>Agent 使用：从入门到进阶</span><span>内部实践分享</span></div>
+          <p class="notes" hidden>最后不要用宏大口号收尾。给听众一个低门槛动作：挑一件本来就常做、拿到手容易检查的事，用一页委托单试一次。收益可能不是数量级的，但哪个环节真的省了，要能说出来。</p>
+        </section>
+      </main>
+    </div>
+
+    <div class="deck-ui" aria-hidden="false">
+      <button class="icon-button" id="prevButton" type="button" aria-label="上一页" title="上一页（←）">
+        <svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"></path></svg>
+      </button>
+      <button class="page-button" id="pageButton" type="button" aria-label="打开总览" title="总览（O）">
+        <span id="pageNow">01</span><i>/</i><span>19</span>
+      </button>
+      <button class="icon-button" id="nextButton" type="button" aria-label="下一页" title="下一页（→）">
+        <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"></path></svg>
+      </button>
+      <button class="icon-button icon-button--utility" id="notesButton" type="button" aria-label="显示演讲备注" title="备注（N）">
+        <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h5"></path></svg>
+      </button>
+      <button class="icon-button icon-button--utility" id="overviewButton" type="button" aria-label="幻灯片总览" title="总览（O）">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="6"></rect><rect x="14" y="4" width="7" height="6"></rect><rect x="3" y="14" width="7" height="6"></rect><rect x="14" y="14" width="7" height="6"></rect></svg>
+      </button>
+      <button class="icon-button icon-button--utility" id="fullscreenButton" type="button" aria-label="全屏演示" title="全屏（F）">
+        <svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"></path></svg>
+      </button>
+    </div>
+
+    <aside class="notes-panel" id="notesPanel" aria-label="演讲备注" aria-hidden="true">
+      <div class="notes-head"><span>本页备注</span><button type="button" id="notesClose" aria-label="关闭备注">×</button></div>
+      <p id="notesContent"></p>
+    </aside>
+
+    <div class="overview" id="overview" aria-hidden="true">
+      <div class="overview-head">
+        <div><span>演示总览</span><p>点击任意一页跳转</p></div>
+        <button type="button" id="overviewClose" aria-label="关闭总览">×</button>
+      </div>
+      <div class="overview-grid" id="overviewGrid"></div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="deck.js"></script>
+</body>
+</html>
