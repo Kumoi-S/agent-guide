@@ -1,0 +1,12 @@
+{
+  "name": "agent-guide-02-optics",
+  "version": "1.0.0",
+  "private": true,
+  "description": "《Agent 使用入门》P1–P5 光学研究图版风 PPT 原型",
+  "scripts": {
+    "build": "node generate.js"
+  },
+  "dependencies": {
+    "pptxgenjs": "4.0.1"
+  }
+}
