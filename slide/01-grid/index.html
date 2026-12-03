@@ -473,28 +473,12 @@
       font-weight: 700;
     }
 
-    .placeholder-lines {
-      display: grid;
-      gap: 28px;
-      padding-top: 12px;
-    }
-
-    .placeholder-lines span {
-      display: block;
-      height: 10px;
-      background: var(--soft);
-    }
-
-    .placeholder-lines span:nth-child(1) {
-      width: 88%;
-    }
-
-    .placeholder-lines span:nth-child(2) {
-      width: 72%;
-    }
-
-    .placeholder-lines span:nth-child(3) {
-      width: 80%;
+    .prompt-pending {
+      padding-right: 34px;
+      color: var(--muted);
+      font-size: 23px;
+      font-weight: 750;
+      line-height: 1.45;
     }
 
     .chat-connector {
@@ -505,23 +489,24 @@
     }
 
     .model-bubble {
-      display: flex;
-      align-items: center;
+      position: relative;
       height: 112px;
-      padding: 0 24px;
+      padding: 24px;
       border: 1px solid var(--line);
       border-radius: 18px;
       background: var(--soft);
+    }
+
+    .model-copy {
+      display: block;
       font-size: 21px;
       font-weight: 750;
     }
 
-    .pending-material {
+    .model-role {
       position: absolute;
-      top: 650px;
-      left: 72px;
-      color: var(--muted);
-      font-size: 13px;
+      bottom: 18px;
+      left: 24px;
     }
 
     .template-field {
@@ -849,8 +834,8 @@
 
     .controls {
       position: absolute;
+      top: 18px;
       right: 30px;
-      bottom: 20px;
       z-index: 50;
       display: flex;
       align-items: center;
@@ -860,6 +845,13 @@
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.92);
       box-shadow: 0 4px 16px rgba(25, 27, 27, 0.08);
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+
+    .controls.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
     }
 
     .controls button {
@@ -994,7 +986,10 @@
             <span class="chat-role">用户</span>
           </div>
           <div class="chat-connector" aria-hidden="true"></div>
-          <div class="model-bubble">大肥鱼表情包</div>
+          <div class="model-bubble">
+            <span class="model-copy">大肥鱼疑惑表情包待补</span>
+            <span class="chat-role model-role">模型</span>
+          </div>
         </article>
 
         <article class="chat-two">
@@ -1003,13 +998,14 @@
             <h3>自然段堆需求</h3>
           </header>
           <div class="chat-bubble user-bubble">
-            <div class="placeholder-lines" aria-label="Prompt 正文待补">
-              <span></span><span></span><span></span>
-            </div>
+            <p class="prompt-pending">自然段提示词待补</p>
             <span class="chat-role">用户</span>
           </div>
           <div class="chat-connector" aria-hidden="true"></div>
-          <div class="model-bubble">已深度思考 30s</div>
+          <div class="model-bubble">
+            <span class="model-copy">已深度思考 30s</span>
+            <span class="chat-role model-role">模型</span>
+          </div>
         </article>
 
         <article class="chat-three">
@@ -1018,17 +1014,16 @@
             <h3>结构化 Prompt</h3>
           </header>
           <div class="chat-bubble user-bubble">
-            <div class="placeholder-lines" aria-label="Prompt 正文待补">
-              <span></span><span></span><span></span>
-            </div>
+            <p class="prompt-pending">按模板整理的提示词待补</p>
             <span class="chat-role">用户</span>
           </div>
           <div class="chat-connector" aria-hidden="true"></div>
-          <div class="model-bubble">已深度思考 30s</div>
+          <div class="model-bubble">
+            <span class="model-copy">已深度思考 30s</span>
+            <span class="chat-role model-role">模型</span>
+          </div>
         </article>
       </div>
-
-      <p class="pending-material">后两条 Prompt 正文与表情包素材待补</p>
     </section>
 
     <section class="slide" data-slide="3" aria-hidden="true" aria-label="结构化 Prompt 模板">
@@ -1119,7 +1114,9 @@
       const counter = document.getElementById("counter");
       const prevButton = document.getElementById("prev");
       const nextButton = document.getElementById("next");
+      const controls = document.querySelector(".controls");
       let current = 0;
+      let controlsTimer;
 
       function fitStage() {
         const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
@@ -1138,24 +1135,58 @@
         nextButton.disabled = current === slides.length - 1;
       }
 
-      prevButton.addEventListener("click", () => renderSlide(current - 1));
-      nextButton.addEventListener("click", () => renderSlide(current + 1));
+      function showControls() {
+        window.clearTimeout(controlsTimer);
+        controls.classList.remove("is-hidden");
+      }
+
+      function hideControls() {
+        window.clearTimeout(controlsTimer);
+        controls.classList.add("is-hidden");
+      }
+
+      function scheduleControlsHide() {
+        window.clearTimeout(controlsTimer);
+        controlsTimer = window.setTimeout(hideControls, 1800);
+      }
+
+      prevButton.addEventListener("click", () => {
+        renderSlide(current - 1);
+        scheduleControlsHide();
+      });
+      nextButton.addEventListener("click", () => {
+        renderSlide(current + 1);
+        scheduleControlsHide();
+      });
 
       window.addEventListener("keydown", (event) => {
         if (event.altKey || event.ctrlKey || event.metaKey) return;
+        const isButton = event.target instanceof Element && event.target.closest("button");
+        if (isButton && event.key === " ") return;
         if (event.key === "ArrowLeft" || event.key === "ArrowUp" || event.key === "PageUp") {
           event.preventDefault();
           renderSlide(current - 1);
+          hideControls();
         }
         if (event.key === "ArrowRight" || event.key === "ArrowDown" || event.key === "PageDown" || event.key === " ") {
           event.preventDefault();
           renderSlide(current + 1);
+          hideControls();
         }
       });
 
+      window.addEventListener("pointermove", () => {
+        showControls();
+        scheduleControlsHide();
+      }, { passive: true });
+      controls.addEventListener("pointerenter", showControls);
+      controls.addEventListener("pointerleave", scheduleControlsHide);
+      controls.addEventListener("focusin", showControls);
+      controls.addEventListener("focusout", scheduleControlsHide);
       window.addEventListener("resize", fitStage);
       fitStage();
       renderSlide(0);
+      hideControls();
     })();
   </script>
 </body>

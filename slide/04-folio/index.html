@@ -265,23 +265,12 @@
       left: 72px;
       top: 254px;
       width: 500px;
-      height: 54px;
-    }
-
-    .question-followup {
-      position: absolute;
-      left: 72px;
-      top: 306px;
-      width: 360px;
-      height: 36px;
-      color: var(--muted);
-      font-size: 28px;
-      line-height: 1.2;
+      height: 106px;
     }
 
     .answer {
       position: absolute;
-      top: 368px;
+      top: 390px;
     }
 
     .answer.environment {
@@ -333,7 +322,7 @@
     .engineering-grid {
       position: absolute;
       left: 650px;
-      top: 384px;
+      top: 390px;
       display: grid;
       grid-template-columns: 170px 170px 168px;
       column-gap: 20px;
@@ -619,18 +608,6 @@
       width: 450px;
       font-size: 48px;
       line-height: 1.08;
-    }
-
-    .decision-premise {
-      position: absolute;
-      left: 72px;
-      top: 198px;
-      width: 410px;
-      height: 34px;
-      margin: 0;
-      color: var(--muted);
-      font-size: 24px;
-      line-height: 1.25;
     }
 
     .decision-accent {
@@ -1002,8 +979,7 @@
 
         <span class="rule opening-rule" aria-hidden="true"></span>
 
-        <h2 class="question question-one">桌面端 AI 多了什么功能？</h2>
-        <p class="question-followup">有什么用？</p>
+        <h2 class="question question-one">桌面端 AI 多了什么功能？<br>有什么用？</h2>
         <article class="answer environment">
           <h3>共享工作环境</h3>
           <p>直接使用文件、材料与已有环境</p>
@@ -1019,15 +995,15 @@
         <div class="engineering-grid">
           <article class="engineering">
             <h3>Prompt<br>Engineering</h3>
-            <p>怎样把任务说清楚</p>
+            <p>说清任务</p>
           </article>
           <article class="engineering">
             <h3>Context<br>Engineering</h3>
-            <p>让哪些信息进入上下文</p>
+            <p>管理上下文</p>
           </article>
           <article class="engineering">
             <h3>Harness<br>Engineering</h3>
-            <p>怎样组织并执行</p>
+            <p>组织执行</p>
           </article>
         </div>
       </section>
@@ -1086,7 +1062,6 @@
       <section class="slide" aria-hidden="true" aria-label="第 5 页，接着改还是重跑">
         <span class="accent-scale vertical decision-accent" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <h2 class="slide-title decision-title">不满意后，<br>接着改还是重跑？</h2>
-        <p class="decision-premise">按要求性质决定</p>
 
         <article class="action rewrite">
           <h3>原本就应说清楚的要求</h3>
@@ -1119,7 +1094,7 @@
           <span class="node harness-message">一次用户消息</span>
           <span class="flow-arrow harness-arrow-in" aria-hidden="true"></span>
           <div class="harness-loop">
-            <p class="harness-loop-label">内部调用</p>
+            <p class="harness-loop-label">可多次调用</p>
             <span class="loop-node loop-model-call">模型</span>
             <span class="loop-arrow loop-arrow-1" aria-hidden="true"></span>
             <span class="loop-node loop-tool-call">工具</span>
