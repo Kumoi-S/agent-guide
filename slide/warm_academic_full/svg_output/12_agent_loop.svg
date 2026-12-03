@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" data-pptx-page-role="content" viewBox="0 0 1280 720" lang="zh-CN" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5F5A54"/></marker></defs><rect id="page-bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FCFBF8" stroke="none" stroke-width="2"/><g id="page-header" data-pptx-bounds="64 40 1152 110"><text x="72" y="64" font-size="16" fill="#D8452F" font-weight="700" text-anchor="start">04 / HARNESS ENGINEERING</text><text x="72" y="122" font-size="46" fill="#1C1B1A" font-weight="700" text-anchor="start">模型提出下一步，Harness 把它执行出来</text></g><g id="page-content" data-pptx-bounds="64 150 1152 508"><text x="72" y="202" font-size="25" fill="#5F5A54" font-weight="400" text-anchor="start">以「读取项目讲稿」为例</text>
+<rect x="72" y="294" width="305" height="167" fill="#F2EEE7" stroke="none" stroke-width="2"/>
+<text x="102" y="346" font-size="32" fill="#1C1B1A" font-weight="700" text-anchor="start">Harness</text>
+<text x="102" y="392" font-size="23" fill="#1C1B1A" font-weight="400" text-anchor="start">汇集指令、对话和材料</text>
+<text x="102" y="428" font-size="23" fill="#5F5A54" font-weight="400" text-anchor="start">提供可用工具的定义</text>
+<path d="M377 378H482" fill="none" stroke="#5F5A54" stroke-width="3" marker-end="url(#arr)"/>
+<text x="430" y="351" font-size="17" fill="#5F5A54" font-weight="400" text-anchor="middle">上下文</text>
+<rect x="494" y="294" width="270" height="167" fill="#FFF4EF" stroke="#D8452F" stroke-width="2"/>
+<text x="527" y="347" font-size="32" fill="#D8452F" font-weight="700" text-anchor="start">模型</text>
+<text x="527" y="394" font-size="22" fill="#1C1B1A" font-weight="400" text-anchor="start">判断是否需要读文件</text>
+<path d="M764 378H904" fill="none" stroke="#5F5A54" stroke-width="3" marker-end="url(#arr)"/>
+<text x="836" y="351" font-size="18" fill="#5F5A54" font-weight="400" text-anchor="middle">请求读文件</text>
+<rect x="914" y="294" width="294" height="167" fill="#F2EEE7" stroke="none" stroke-width="2"/>
+<text x="944" y="346" font-size="32" fill="#1C1B1A" font-weight="700" text-anchor="start">Harness</text>
+<text x="944" y="394" font-size="22" fill="#1C1B1A" font-weight="400" text-anchor="start">按配置和权限运行工具</text>
+<path d="M1061 461V547H224V473" fill="none" stroke="#5F5A54" stroke-width="3" marker-end="url(#arr)"/>
+<text x="635" y="587" font-size="24" fill="#1C1B1A" font-weight="700" text-anchor="middle">把读到的内容加入上下文，再调用模型</text>
+<path d="M629 294V223H764" fill="none" stroke="#5F5A54" stroke-width="2" marker-end="url(#arr)"/>
+<text x="782" y="231" font-size="24" fill="#D8452F" font-weight="700" text-anchor="start">信息足够时，回复用户</text>
+</g><g id="source" data-pptx-bounds="64 659 700 40"><a href="https://github.com/earendil-works/pi/blob/main/packages/agent/src/agent-loop.ts"><text x="72" y="675" font-size="16" fill="#5F5A54" font-weight="400" text-anchor="start">Agent Loop · 参考 Pi 的执行循环</text></a></g><g id="page-number" data-pptx-bounds="1140 668 75 36"><text x="1208" y="690" font-size="14" fill="#D8452F" font-weight="700" text-anchor="end">12 / 14</text></g></svg>

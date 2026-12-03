@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="zh-CN" font-family="Microsoft YaHei, Arial">
+  <rect x="0" y="0" width="1280" height="720" fill="#FCFBF8"/>
+  <line x1="72" y1="76" x2="1208" y2="76" stroke="#1C1B1A" stroke-width="2"/>
+  <text x="72" y="61" font-size="15" font-weight="bold" fill="#D8452F" letter-spacing="1.4">内部实践分享 / 2026</text>
+  <text x="640" y="286" font-size="88" font-weight="bold" text-anchor="middle" fill="#1C1B1A">Agent 使用入门</text>
+  <line x1="392" y1="342" x2="888" y2="342" stroke="#D8452F" stroke-width="4"/>
+  <text x="640" y="400" font-size="26" text-anchor="middle" fill="#5F5A54">一次关于任务、上下文与交付方式的实践分享</text>
+  <text x="640" y="540" font-size="18" text-anchor="middle" fill="#8A8177">Prompt Engineering</text>
+  <circle cx="518" cy="534" r="4" fill="#E8A226"/>
+  <circle cx="640" cy="534" r="4" fill="#D8452F"/>
+  <circle cx="762" cy="534" r="4" fill="#1C1B1A"/>
+  <line x1="72" y1="652" x2="1208" y2="652" stroke="#1C1B1A" stroke-width="1"/>
+  <text x="1208" y="682" font-size="15" font-weight="bold" text-anchor="end" fill="#D8452F">P1 / 06</text>
+</svg>

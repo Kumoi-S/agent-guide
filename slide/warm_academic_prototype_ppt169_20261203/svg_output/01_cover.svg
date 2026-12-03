@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" lang="zh-CN" data-pptx-page-role="cover" font-family="Microsoft YaHei, Arial">
+  <rect id="page-bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FCFBF8" />
+  <g id="cover-title" data-pptx-bounds="64 40 620 430" font-weight="bold">
+    <text x="72" y="78" font-size="16" fill="#D8452F" letter-spacing="1.4">内部实践分享 / 2026</text>
+    <text x="72" y="300" font-size="96" fill="#1C1B1A">Agent</text>
+    <text x="72" y="405" font-size="96" fill="#1C1B1A">使用<tspan fill="#D8452F">入门</tspan></text>
+  </g>
+  <g id="cover-meta" data-pptx-bounds="64 540 1152 86">
+    <line x1="72" y1="560" x2="1208" y2="560" stroke="#1C1B1A" stroke-width="2" />
+    <text x="1208" y="604" font-size="16" font-weight="bold" text-anchor="end" fill="#D8452F">P1 / 06</text>
+  </g>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" lang="zh-CN" data-pptx-page-role="content" font-family="Microsoft YaHei, Arial">
+  <rect id="page-bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FCFBF8" />
+  <line id="split-rule" data-pptx-role="decoration" x1="640" y1="264" x2="640" y2="586" stroke="#DED5CA" stroke-width="1.5" />
+  <g id="page-header" data-pptx-bounds="64 40 1152 116" font-weight="bold">
+    <text x="72" y="64" font-size="16" fill="#D8452F" letter-spacing="1.1">02 / PROMPT ENGINEERING</text>
+    <text x="72" y="122" font-size="46" fill="#1C1B1A">结果不满意，接着改还是重新跑？</text>
+  </g>
+  <g id="decision-criterion" data-pptx-bounds="64 166 1152 62">
+    <text x="72" y="208" font-size="28" font-weight="bold" fill="#3E3934">先判断：这条要求，本来就该在任务开始时说清楚吗？</text>
+  </g>
+  <g id="choice-new" data-pptx-bounds="64 256 558 334">
+    <line x1="72" y1="272" x2="610" y2="272" stroke="#E8A226" stroke-width="4" />
+    <text x="72" y="320" font-size="18" font-weight="bold" fill="#B77813">A / 新出现的要求</text>
+    <text x="72" y="382" font-size="34" font-weight="bold" fill="#1C1B1A">留在当前对话里追加</text>
+    <text x="72" y="432" font-size="22" fill="#5F5A54">更快，也保留已经完成的部分。</text>
+    <text x="72" y="500" font-size="20" fill="#7A7167">例：负责人临时加一列风险等级</text>
+  </g>
+  <g id="choice-existing" data-pptx-bounds="658 256 558 334">
+    <line x1="666" y1="272" x2="1204" y2="272" stroke="#D8452F" stroke-width="4" />
+    <text x="666" y="320" font-size="18" font-weight="bold" fill="#D8452F">B / 任务开始前就该有的要求</text>
+    <text x="666" y="382" font-size="34" font-weight="bold" fill="#1C1B1A">补回原 Prompt，重新跑</text>
+    <text x="666" y="432" font-size="22" fill="#5F5A54">让主要要求重新集中到上下文开头。</text>
+    <text x="666" y="500" font-size="20" fill="#7A7167">例：缺少责任人的待办，一律标成“待确认”</text>
+  </g>
+  <g id="page-number" data-pptx-bounds="1148 674 68 24">
+    <text x="1208" y="690" font-size="14" font-weight="bold" text-anchor="end" fill="#D8452F">05 / 14</text>
+  </g>
+</svg>

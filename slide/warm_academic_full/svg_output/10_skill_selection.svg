@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" data-pptx-page-role="content" viewBox="0 0 1280 720" lang="zh-CN" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5F5A54"/></marker></defs><rect id="page-bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FCFBF8" stroke="none" stroke-width="2"/><g id="page-header" data-pptx-bounds="64 40 1152 110"><text x="72" y="64" font-size="16" fill="#D8452F" font-weight="700" text-anchor="start">03 / CONTEXT ENGINEERING</text><text x="72" y="122" font-size="46" fill="#1C1B1A" font-weight="700" text-anchor="start">哪些 Skill 可以由模型自动选用？</text></g><g id="page-content" data-pptx-bounds="64 150 1152 508"><text x="72" y="216" font-size="26" fill="#5F5A54" font-weight="400" text-anchor="start">以 Pi 中的需求访谈 Skill 为例</text>
+<rect x="72" y="264" width="648" height="277" fill="#F2EEE7" stroke="none" stroke-width="2"/>
+<text x="103" y="311" font-size="22" fill="#1C1B1A" font-weight="700" text-anchor="start">SKILL.md</text>
+<path d="M104 333H688" fill="none" stroke="#D8CFC4" stroke-width="2"/>
+<text x="103" y="373" font-size="20" fill="#5F5A54" font-weight="400" text-anchor="start">---</text>
+<text x="103" y="409" font-size="23" fill="#1C1B1A" font-weight="400" text-anchor="start" font-family="Menlo, monospace">name: grilling</text>
+<text x="103" y="446" font-size="22" fill="#1C1B1A" font-weight="400" text-anchor="start">description: 用逐个提问的方式澄清需求</text>
+<text x="103" y="486" font-size="24" fill="#D8452F" font-weight="700" text-anchor="start" font-family="Menlo, monospace">disable-model-invocation: true</text>
+<text x="103" y="519" font-size="20" fill="#5F5A54" font-weight="400" text-anchor="start">---</text>
+<text x="770" y="324" font-size="27" fill="#1C1B1A" font-weight="700" text-anchor="start">简介说明适用场景</text>
+<text x="770" y="367" font-size="23" fill="#5F5A54" font-weight="400" text-anchor="start">通常，模型先看简介，再决定</text>
+<text x="770" y="402" font-size="23" fill="#5F5A54" font-weight="400" text-anchor="start">是否读取完整说明。</text>
+<text x="770" y="479" font-size="27" fill="#D8452F" font-weight="700" text-anchor="start">这个 Skill 由人点名</text>
+<text x="770" y="521" font-size="22" fill="#5F5A54" font-weight="400" text-anchor="start">输入 /skill:grilling 开始访谈。</text>
+</g><g id="source" data-pptx-bounds="64 659 700 40"><a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md"><text x="72" y="675" font-size="16" fill="#5F5A54" font-weight="400" text-anchor="start">Pi · Skills 文档</text></a></g><g id="page-number" data-pptx-bounds="1140 668 75 36"><text x="1208" y="690" font-size="14" fill="#D8452F" font-weight="700" text-anchor="end">10 / 14</text></g></svg>

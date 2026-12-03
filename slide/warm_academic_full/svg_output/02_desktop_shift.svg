@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" lang="zh-CN" data-pptx-page-role="content" font-family="Microsoft YaHei, Arial">
+  <defs>
+    <marker id="arrow-red" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0,0 L7,3.5 L0,7 Z" fill="#D8452F" />
+    </marker>
+  </defs>
+  <rect id="page-bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FCFBF8" />
+  <g id="page-header" data-pptx-bounds="64 40 1152 116" font-weight="bold">
+    <text x="72" y="64" font-size="16" fill="#D8452F" letter-spacing="1.2">01 / 开场</text>
+    <text x="72" y="122" font-size="46" fill="#1C1B1A">桌面端多了什么？</text>
+  </g>
+  <g id="lead-claim" data-pptx-bounds="64 166 1152 62">
+    <text x="72" y="208" font-size="30" font-weight="bold" fill="#3E3934">不是多一个聊天框，而是共享你的工作环境。</text>
+  </g>
+  <g id="comparison" data-pptx-bounds="64 246 1152 244">
+    <text x="72" y="278" font-size="20" font-weight="bold" fill="#80776E">网页 AI</text>
+    <text x="220" y="278" font-size="26" fill="#6B645D">上传材料 → 在对话里得到结果</text>
+    <line x1="72" y1="302" x2="1200" y2="302" stroke="#DED5CA" stroke-width="1.5" />
+    <text x="72" y="350" font-size="20" font-weight="bold" fill="#D8452F">桌面 Harness</text>
+    <text x="276" y="350" font-size="26" fill="#1C1B1A">给任务 → 在工作环境里找材料、调用工具、交付</text>
+    <text x="282" y="414" font-size="26" font-weight="bold" fill="#1C1B1A">共享工作环境</text>
+    <text x="282" y="454" font-size="20" fill="#5F5A54">文件、浏览器、工具都在手边</text>
+    <text x="770" y="414" font-size="26" font-weight="bold" fill="#1C1B1A">可定制</text>
+    <text x="770" y="454" font-size="20" fill="#5F5A54">提示词、Skill、工具与权限</text>
+  </g>
+  <g id="learning-route" data-pptx-bounds="64 512 1152 132">
+    <text x="72" y="577" font-size="30" font-weight="bold" fill="#1C1B1A">怎么用好？</text>
+    <line x1="286" y1="568" x2="1160" y2="568" stroke="#D8452F" stroke-width="2" marker-end="url(#arrow-red)" />
+    <circle cx="390" cy="568" r="7" fill="#FCFBF8" stroke="#D8452F" stroke-width="2" />
+    <text x="390" y="540" font-size="18" font-weight="bold" text-anchor="middle" fill="#D8452F">Prompt</text>
+    <circle cx="690" cy="568" r="7" fill="#FCFBF8" stroke="#D8452F" stroke-width="2" />
+    <text x="690" y="540" font-size="18" font-weight="bold" text-anchor="middle" fill="#D8452F">Context</text>
+    <circle cx="990" cy="568" r="7" fill="#FCFBF8" stroke="#D8452F" stroke-width="2" />
+    <text x="990" y="540" font-size="18" font-weight="bold" text-anchor="middle" fill="#D8452F">Harness</text>
+    <text x="390" y="606" font-size="16" text-anchor="middle" fill="#80776E">怎么交代</text>
+    <text x="690" y="606" font-size="16" text-anchor="middle" fill="#80776E">给什么信息</text>
+    <text x="990" y="606" font-size="16" text-anchor="middle" fill="#80776E">怎么执行</text>
+  </g>
+  <g id="page-number" data-pptx-bounds="1148 674 68 24">
+    <text x="1208" y="690" font-size="14" font-weight="bold" text-anchor="end" fill="#D8452F">02 / 14</text>
+  </g>
+</svg>

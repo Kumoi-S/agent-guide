@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" lang="zh-CN" data-pptx-page-role="content" font-family="Microsoft YaHei, Arial">
+  <rect id="page-bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FCFBF8" />
+  <g id="page-header" data-pptx-bounds="64 40 1152 116" font-weight="bold">
+    <text x="72" y="64" font-size="16" fill="#D8452F" letter-spacing="1.1">02 / PROMPT ENGINEERING</text>
+    <text x="72" y="122" font-size="46" fill="#1C1B1A">把要求写成一份可执行的任务说明</text>
+  </g>
+  <g id="lead-line" data-pptx-bounds="64 160 900 50">
+    <text x="72" y="194" font-size="26" fill="#5F5A54">模板不是为了写得更长，而是为了少漏。</text>
+  </g>
+  <g id="template-rows" data-pptx-bounds="64 230 1000 404">
+    <line x1="72" y1="248" x2="1034" y2="248" stroke="#1C1B1A" stroke-width="2" />
+    <text x="72" y="290" font-size="18" font-weight="bold" fill="#D8452F">01</text>
+    <text x="132" y="290" font-size="28" font-weight="bold" fill="#1C1B1A">目标</text>
+    <text x="292" y="290" font-size="24" fill="#3E3934">要完成什么，结果给谁用</text>
+    <line x1="72" y1="314" x2="1034" y2="314" stroke="#DED5CA" stroke-width="1" />
+
+    <text x="72" y="358" font-size="18" font-weight="bold" fill="#D8452F">02</text>
+    <text x="132" y="358" font-size="28" font-weight="bold" fill="#1C1B1A">背景</text>
+    <text x="292" y="358" font-size="24" fill="#3E3934">这项任务为什么存在</text>
+    <line x1="72" y1="382" x2="1034" y2="382" stroke="#DED5CA" stroke-width="1" />
+
+    <text x="72" y="426" font-size="18" font-weight="bold" fill="#D8452F">03</text>
+    <text x="132" y="426" font-size="28" font-weight="bold" fill="#1C1B1A">材料</text>
+    <text x="292" y="426" font-size="24" fill="#3E3934">依据哪些文件，哪一版最新</text>
+    <line x1="72" y1="450" x2="1034" y2="450" stroke="#DED5CA" stroke-width="1" />
+
+    <text x="72" y="494" font-size="18" font-weight="bold" fill="#D8452F">04</text>
+    <text x="132" y="494" font-size="28" font-weight="bold" fill="#1C1B1A">约束</text>
+    <text x="292" y="494" font-size="24" fill="#3E3934">必须遵守什么，不能做什么</text>
+    <line x1="72" y1="518" x2="1034" y2="518" stroke="#DED5CA" stroke-width="1" />
+
+    <text x="72" y="562" font-size="18" font-weight="bold" fill="#D8452F">05</text>
+    <text x="132" y="562" font-size="28" font-weight="bold" fill="#1C1B1A">交付</text>
+    <text x="292" y="562" font-size="24" fill="#3E3934">格式、位置、验收标准</text>
+    <line x1="72" y1="586" x2="1034" y2="586" stroke="#1C1B1A" stroke-width="1" />
+  </g>
+  <g id="placeholder-note" data-pptx-bounds="1068 246 148 190">
+    <line x1="1076" y1="258" x2="1076" y2="406" stroke="#E8A226" stroke-width="4" />
+    <text x="1094" y="298" font-size="18" font-weight="bold" fill="#B77813">正式模板</text>
+    <text x="1094" y="328" font-size="18" font-weight="bold" fill="#B77813">与示例</text>
+    <text x="1094" y="358" font-size="18" font-weight="bold" fill="#B77813">待补</text>
+  </g>
+  <g id="page-number" data-pptx-bounds="1148 674 68 24">
+    <text x="1208" y="690" font-size="14" font-weight="bold" text-anchor="end" fill="#D8452F">04 / 14</text>
+  </g>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="zh-CN" font-family="Microsoft YaHei, Arial">
+  <rect x="0" y="0" width="1280" height="720" fill="#FCFBF8"/>
+  <text x="72" y="78" font-size="16" font-weight="bold" fill="#D8452F" letter-spacing="1.4">内部实践分享 / 2026</text>
+  <text x="72" y="300" font-size="96" font-weight="bold" fill="#1C1B1A">Agent</text>
+  <text x="72" y="405" font-size="96" font-weight="bold" fill="#1C1B1A">使用<tspan fill="#D8452F">入门</tspan></text>
+  <line x1="72" y1="560" x2="1208" y2="560" stroke="#1C1B1A" stroke-width="2"/>
+  <text x="72" y="604" font-size="18" fill="#5F5A54">从网页对话，到桌面工作环境</text>
+  <text x="1208" y="604" font-size="16" font-weight="bold" text-anchor="end" fill="#D8452F">P1 / 06</text>
+</svg>

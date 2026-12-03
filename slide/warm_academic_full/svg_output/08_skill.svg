@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" data-pptx-page-role="content" viewBox="0 0 1280 720" lang="zh-CN" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5F5A54"/></marker></defs><rect id="page-bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FCFBF8" stroke="none" stroke-width="2"/><g id="page-header" data-pptx-bounds="64 40 1152 110"><text x="72" y="64" font-size="16" fill="#D8452F" font-weight="700" text-anchor="start">03 / CONTEXT ENGINEERING</text><text x="72" y="122" font-size="46" fill="#1C1B1A" font-weight="700" text-anchor="start">反复提过的修改意见，可以写成 Skill</text></g><g id="page-content" data-pptx-bounds="64 150 1152 508"><text x="72" y="205" font-size="32" fill="#D8452F" font-weight="700" text-anchor="start">一份可复用的工作说明，需要时再读。</text>
+<rect x="72" y="260" width="530" height="310" fill="#F2EEE7" stroke="none" stroke-width="2"/>
+<text x="106" y="311" font-size="28" fill="#1C1B1A" font-weight="700" text-anchor="start">SKILL.md</text>
+<path d="M106 337H568" fill="none" stroke="#D8CFC4" stroke-width="2"/>
+<text x="106" y="386" font-size="24" fill="#1C1B1A" font-weight="700" text-anchor="start">文件头</text>
+<text x="234" y="386" font-size="23" fill="#5F5A54" font-weight="400" text-anchor="start">叫什么，适合什么任务</text>
+<text x="106" y="450" font-size="24" fill="#1C1B1A" font-weight="700" text-anchor="start">正文</text>
+<text x="234" y="450" font-size="23" fill="#5F5A54" font-weight="400" text-anchor="start">怎么做，按什么标准检查</text>
+<text x="106" y="516" font-size="24" fill="#1C1B1A" font-weight="700" text-anchor="start">配套文件</text>
+<text x="234" y="516" font-size="23" fill="#5F5A54" font-weight="400" text-anchor="start">参考资料、模板或脚本</text>
+<text x="677" y="310" font-size="29" fill="#1C1B1A" font-weight="700" text-anchor="start">下次做同类任务时</text>
+<path d="M680 347V402" fill="none" stroke="#E8A226" stroke-width="4"/>
+<text x="706" y="368" font-size="26" fill="#1C1B1A" font-weight="700" text-anchor="start">复用自己的要求</text>
+<text x="706" y="404" font-size="22" fill="#5F5A54" font-weight="400" text-anchor="start">换一份材料，也能沿用同一套做法。</text>
+<path d="M680 462V517" fill="none" stroke="#D8452F" stroke-width="4"/>
+<text x="706" y="483" font-size="26" fill="#1C1B1A" font-weight="700" text-anchor="start">安排多个 Agent 分工</text>
+<text x="706" y="519" font-size="22" fill="#5F5A54" font-weight="400" text-anchor="start">约定谁先做、谁复核、怎样汇总。</text></g><g id="page-number" data-pptx-bounds="1140 668 75 36"><text x="1208" y="690" font-size="14" fill="#D8452F" font-weight="700" text-anchor="end">08 / 14</text></g></svg>

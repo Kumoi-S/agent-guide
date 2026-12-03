@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Agent 使用入门 · 幻灯片原型</title>
+  <style>
+    :root {
+      --page: #fcfbf8;
+      --outside: #e7e1d9;
+      --ink: #1c1b1a;
+      --muted: #6f675f;
+      --line: #d8cfc4;
+      --accent: #d8452f;
+      --control-bg: rgba(252, 251, 248, 0.94);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow: hidden;
+      background: var(--outside);
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .app {
+      display: grid;
+      width: 100%;
+      height: 100%;
+      place-items: center;
+      padding: clamp(12px, 2.4vw, 36px);
+    }
+
+    .deck {
+      position: relative;
+      width: min(100%, calc((100vh - clamp(24px, 4.8vw, 72px)) * 16 / 9));
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: var(--page);
+      outline: none;
+      touch-action: pan-y;
+    }
+
+    .slides {
+      position: absolute;
+      inset: 0;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(18px);
+      transition:
+        opacity 220ms ease,
+        transform 220ms ease,
+        visibility 220ms;
+      pointer-events: none;
+    }
+
+    .slide.is-active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+      pointer-events: auto;
+      z-index: 1;
+    }
+
+    .slide.is-before {
+      transform: translateX(-18px);
+    }
+
+    .slide img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .chrome {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .chrome button {
+      pointer-events: auto;
+    }
+
+    .corner-controls {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      display: flex;
+      gap: 6px;
+      opacity: 0;
+      transition: opacity 160ms ease;
+    }
+
+    .deck:hover .corner-controls,
+    .deck:focus-within .corner-controls,
+    .corner-controls.is-visible {
+      opacity: 1;
+    }
+
+    .icon-button {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      place-items: center;
+      border: 1px solid rgba(28, 27, 26, 0.16);
+      border-radius: 2px;
+      background: var(--control-bg);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .icon-button:hover,
+    .icon-button:focus-visible {
+      border-color: var(--accent);
+      color: var(--accent);
+      outline: none;
+    }
+
+    .icon-button svg {
+      width: 17px;
+      height: 17px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: square;
+      stroke-linejoin: miter;
+      stroke-width: 1.8;
+    }
+
+    .pager {
+      position: absolute;
+      right: 16px;
+      bottom: 13px;
+      left: 16px;
+      display: grid;
+      grid-template-columns: 34px 1fr 34px;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      transition: opacity 160ms ease;
+    }
+
+    .deck:hover .pager,
+    .deck:focus-within .pager,
+    .pager.is-visible {
+      opacity: 1;
+    }
+
+    .pager .icon-button {
+      background: transparent;
+      border-color: transparent;
+    }
+
+    .progress {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(12px, 1fr));
+      gap: 5px;
+      height: 34px;
+      align-items: center;
+    }
+
+    .progress button {
+      position: relative;
+      height: 24px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .progress button::before {
+      position: absolute;
+      top: 11px;
+      right: 0;
+      left: 0;
+      height: 2px;
+      background: rgba(28, 27, 26, 0.18);
+      content: "";
+    }
+
+    .progress button::after {
+      position: absolute;
+      top: 11px;
+      right: 0;
+      left: 0;
+      height: 2px;
+      background: var(--accent);
+      content: "";
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 160ms ease;
+    }
+
+    .progress button.is-past::after,
+    .progress button.is-current::after {
+      transform: scaleX(1);
+    }
+
+    .progress button:focus-visible {
+      outline: 1px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .counter {
+      position: absolute;
+      top: 16px;
+      left: 18px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      opacity: 0;
+      transition: opacity 160ms ease;
+    }
+
+    .deck:hover .counter,
+    .deck:focus-within .counter,
+    .counter.is-visible {
+      opacity: 1;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 720px) {
+      .app {
+        padding: 0;
+      }
+
+      .deck {
+        width: 100%;
+        border: 0;
+      }
+
+      .corner-controls {
+        top: 8px;
+        right: 8px;
+      }
+
+      .counter {
+        top: 9px;
+        left: 10px;
+      }
+
+      .pager {
+        right: 8px;
+        bottom: 7px;
+        left: 8px;
+      }
+    }
+
+    @media (hover: none) {
+      .corner-controls,
+      .pager,
+      .counter {
+        opacity: 1;
+      }
+    }
+
+    .deck:fullscreen {
+      width: 100vw;
+      height: 100vh;
+      max-width: none;
+      border: 0;
+      background: var(--outside);
+      aspect-ratio: auto;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .slide,
+      .progress button::after,
+      .corner-controls,
+      .pager,
+      .counter {
+        transition: none;
+      }
+    }
+
+    @media print {
+      @page {
+        size: 16in 9in;
+        margin: 0;
+      }
+
+      html,
+      body {
+        width: auto;
+        height: auto;
+        background: #fff;
+      }
+
+      .app {
+        display: block;
+        padding: 0;
+      }
+
+      .deck {
+        width: 16in;
+        height: auto;
+        overflow: visible;
+        border: 0;
+        aspect-ratio: auto;
+      }
+
+      .slides {
+        position: static;
+      }
+
+      .slide {
+        position: relative;
+        width: 16in;
+        height: 9in;
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        break-after: page;
+      }
+
+      .chrome {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="deck" id="deck" tabindex="0" aria-label="Agent 使用入门幻灯片">
+      <div class="slides" id="slides">
+        <figure class="slide is-active" data-title="封面">
+          <img src="svg_output/01_cover.svg" alt="封面：Agent 使用入门">
+        </figure>
+        <figure class="slide" data-title="桌面端多了什么">
+          <img src="svg_output/02_desktop_shift.svg" alt="桌面端多了什么：共享工作环境与可定制，并给出 Prompt、Context、Harness 的学习路径">
+        </figure>
+        <figure class="slide" data-title="同一项任务，三种交代方式">
+          <img src="svg_output/03_three_prompts.svg" alt="同一项任务的三种 Prompt：一句话许愿、一段自然语言、按模板整理">
+        </figure>
+        <figure class="slide" data-title="把要求写成任务说明">
+          <img src="svg_output/04_prompt_template.svg" alt="Prompt 模板：目标、背景、材料、约束、交付">
+        </figure>
+        <figure class="slide" data-title="接着改还是重新跑">
+          <img src="svg_output/05_rework_choice.svg" alt="结果不满意时的两种返工方式：追加修改或补回原 Prompt 重新运行">
+        </figure>
+        <figure class="slide" data-title="多轮之后，要求散落在哪里">
+          <img src="svg_output/06_context_pressure.svg" alt="多轮工具调用与 Lost in the Middle 的位置偏差示意">
+        </figure>
+      </div>
+
+      <div class="chrome" aria-hidden="false">
+        <p class="counter" id="counter" aria-hidden="true">01 / 06</p>
+
+        <div class="corner-controls">
+          <button class="icon-button" id="printButton" type="button" aria-label="打印或导出 PDF" title="打印 / PDF">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 8V4h10v4M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+              <path d="M7 14h10v6H7z"/>
+            </svg>
+          </button>
+          <button class="icon-button" id="fullscreenButton" type="button" aria-label="进入全屏" title="全屏">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/>
+            </svg>
+          </button>
+        </div>
+
+        <nav class="pager" aria-label="幻灯片导航">
+          <button class="icon-button" id="prevButton" type="button" aria-label="上一页">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7"/>
+            </svg>
+          </button>
+          <div class="progress" id="progress" aria-label="页码"></div>
+          <button class="icon-button" id="nextButton" type="button" aria-label="下一页">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <p class="sr-only" id="announcer" aria-live="polite"></p>
+
+  <script>
+    (() => {
+      const deck = document.getElementById("deck");
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const progress = document.getElementById("progress");
+      const counter = document.getElementById("counter");
+      const announcer = document.getElementById("announcer");
+      const prevButton = document.getElementById("prevButton");
+      const nextButton = document.getElementById("nextButton");
+      const fullscreenButton = document.getElementById("fullscreenButton");
+      const printButton = document.getElementById("printButton");
+      let current = 0;
+      let touchStartX = null;
+      let touchStartY = null;
+
+      const pad = (number) => String(number).padStart(2, "0");
+
+      slides.forEach((slide, index) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.setAttribute("aria-label", `第 ${index + 1} 页：${slide.dataset.title}`);
+        dot.addEventListener("click", () => show(index));
+        progress.appendChild(dot);
+        const image = new Image();
+        image.src = slide.querySelector("img").src;
+      });
+
+      const dots = Array.from(progress.children);
+
+      function show(index, updateHash = true) {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        slides.forEach((slide, slideIndex) => {
+          slide.classList.toggle("is-active", slideIndex === current);
+          slide.classList.toggle("is-before", slideIndex < current);
+          slide.setAttribute("aria-hidden", String(slideIndex !== current));
+        });
+        dots.forEach((dot, dotIndex) => {
+          dot.classList.toggle("is-past", dotIndex < current);
+          dot.classList.toggle("is-current", dotIndex === current);
+          dot.setAttribute("aria-current", dotIndex === current ? "page" : "false");
+        });
+        counter.textContent = `${pad(current + 1)} / ${pad(slides.length)}`;
+        announcer.textContent = `第 ${current + 1} 页，共 ${slides.length} 页：${slides[current].dataset.title}`;
+        if (updateHash) {
+          try {
+            history.replaceState(null, "", `#${current + 1}`);
+          } catch {
+            window.location.hash = String(current + 1);
+          }
+        }
+      }
+
+      function go(delta) {
+        show(current + delta);
+      }
+
+      prevButton.addEventListener("click", () => go(-1));
+      nextButton.addEventListener("click", () => go(1));
+
+      fullscreenButton.addEventListener("click", async () => {
+        if (document.fullscreenElement) {
+          await document.exitFullscreen();
+          return;
+        }
+        await deck.requestFullscreen();
+      });
+
+      printButton.addEventListener("click", () => window.print());
+
+      document.addEventListener("fullscreenchange", () => {
+        const active = Boolean(document.fullscreenElement);
+        fullscreenButton.setAttribute("aria-label", active ? "退出全屏" : "进入全屏");
+        fullscreenButton.title = active ? "退出全屏" : "全屏";
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.target instanceof HTMLButtonElement) {
+          return;
+        }
+        const key = event.key;
+        if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(key)) {
+          event.preventDefault();
+          go(1);
+        } else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(key)) {
+          event.preventDefault();
+          go(-1);
+        } else if (key === "Home") {
+          event.preventDefault();
+          show(0);
+        } else if (key === "End") {
+          event.preventDefault();
+          show(slides.length - 1);
+        } else if (key.toLowerCase() === "f") {
+          event.preventDefault();
+          fullscreenButton.click();
+        } else if (key.toLowerCase() === "p") {
+          event.preventDefault();
+          window.print();
+        }
+      });
+
+      deck.addEventListener("touchstart", (event) => {
+        const touch = event.changedTouches[0];
+        touchStartX = touch.clientX;
+        touchStartY = touch.clientY;
+      }, { passive: true });
+
+      deck.addEventListener("touchend", (event) => {
+        if (touchStartX === null || touchStartY === null) {
+          return;
+        }
+        const touch = event.changedTouches[0];
+        const dx = touch.clientX - touchStartX;
+        const dy = touch.clientY - touchStartY;
+        touchStartX = null;
+        touchStartY = null;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          go(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+
+      const hashMatch = window.location.hash.match(/^#(\d+)$/);
+      const initial = hashMatch ? Number(hashMatch[1]) - 1 : 0;
+      show(initial, false);
+    })();
+  </script>
+</body>
+</html>

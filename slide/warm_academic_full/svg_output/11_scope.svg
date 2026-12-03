@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" data-pptx-page-role="content" viewBox="0 0 1280 720" lang="zh-CN" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5F5A54"/></marker></defs><rect id="page-bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FCFBF8" stroke="none" stroke-width="2"/><g id="page-header" data-pptx-bounds="64 40 1152 110"><text x="72" y="64" font-size="16" fill="#D8452F" font-weight="700" text-anchor="start">04 / HARNESS ENGINEERING</text><text x="72" y="122" font-size="46" fill="#1C1B1A" font-weight="700" text-anchor="start">从一句提示词，到一个能做事的系统</text></g><g id="page-content" data-pptx-bounds="64 150 1152 508"><rect x="72" y="184" width="1136" height="424" fill="#F7F3ED" stroke="#D8CFC4" stroke-width="2"/>
+<text x="104" y="232" font-size="27" fill="#1C1B1A" font-weight="700" text-anchor="start">Harness Engineering</text>
+<text x="104" y="272" font-size="23" fill="#5F5A54" font-weight="400" text-anchor="start">安排模型调用、工具和权限</text>
+<rect x="290" y="304" width="874" height="261" fill="#FBF8F3" stroke="#E4B469" stroke-width="2"/>
+<text x="322" y="349" font-size="27" fill="#1C1B1A" font-weight="700" text-anchor="start">Context Engineering</text>
+<text x="322" y="391" font-size="23" fill="#5F5A54" font-weight="400" text-anchor="start">组织模型这一次能看到的信息</text>
+<rect x="533" y="419" width="588" height="110" fill="#FFF5F1" stroke="#D8452F" stroke-width="2"/>
+<text x="560" y="464" font-size="27" fill="#D8452F" font-weight="700" text-anchor="start">Prompt Engineering</text>
+<text x="560" y="502" font-size="23" fill="#1C1B1A" font-weight="400" text-anchor="start">把这次任务交代清楚</text></g><g id="page-number" data-pptx-bounds="1140 668 75 36"><text x="1208" y="690" font-size="14" fill="#D8452F" font-weight="700" text-anchor="end">11 / 14</text></g></svg>
