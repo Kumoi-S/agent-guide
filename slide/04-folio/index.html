@@ -1,0 +1,1231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Agent 使用入门 · Folio</title>
+  <style>
+    :root {
+      --paper: #f4f7f6;
+      --paper-bright: #fbfcfb;
+      --surface: #ffffff;
+      --mist: #f0f4f2;
+      --ink: #111816;
+      --muted: #46514c;
+      --faint: #6f7974;
+      --rule: #c7cfcc;
+      --rule-light: #dde3e0;
+      --yellow: #f2c642;
+      --yellow-ink: #8e6100;
+      --amber: #e79a34;
+      --amber-ink: #955700;
+      --coral: #dc5a3a;
+      --coral-ink: #9f402d;
+      --red: #a62f2a;
+      --red-soft: #f5e7e3;
+      --serif: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #e8ecea;
+      color: var(--ink);
+      font-family: var(--serif);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .stage {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background: #e8ecea;
+    }
+
+    .deck {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1280px;
+      height: 720px;
+      overflow: hidden;
+      background: var(--paper);
+      box-shadow: 0 18px 60px rgba(23, 34, 29, 0.14);
+      transform: translate(-50%, -50%) scale(var(--scale, 1));
+      transform-origin: center;
+      opacity: 0;
+    }
+
+    html.is-ready .deck {
+      opacity: 1;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--paper);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 180ms ease;
+    }
+
+    .slide.is-active {
+      opacity: 1;
+      visibility: visible;
+      z-index: 2;
+    }
+
+    .slide-title {
+      position: absolute;
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.08;
+    }
+
+    .accent-scale {
+      position: absolute;
+      display: flex;
+      gap: 3px;
+      z-index: 3;
+    }
+
+    .accent-scale i {
+      display: block;
+      flex: 0 0 auto;
+    }
+
+    .accent-scale i:nth-child(1) {
+      width: var(--s1);
+      background: var(--yellow);
+    }
+
+    .accent-scale i:nth-child(2) {
+      width: var(--s2);
+      background: var(--amber);
+    }
+
+    .accent-scale i:nth-child(3) {
+      width: var(--s3);
+      background: var(--coral);
+    }
+
+    .accent-scale i:nth-child(4) {
+      width: var(--s4);
+      background: var(--red);
+    }
+
+    .accent-scale.vertical {
+      flex-direction: column;
+    }
+
+    .accent-scale.vertical i {
+      width: 5px;
+    }
+
+    .rule {
+      position: absolute;
+      background: var(--rule);
+    }
+
+    .cover-title {
+      position: absolute;
+      left: 72px;
+      top: 248px;
+      width: 1050px;
+      height: 124px;
+      margin: 0;
+      font-size: 93px;
+      font-weight: 700;
+      letter-spacing: -0.045em;
+      line-height: 1.08;
+      white-space: nowrap;
+    }
+
+    .cover-accent {
+      left: 72px;
+      top: 520px;
+      height: 8px;
+      --s1: 66.88px;
+      --s2: 52.25px;
+      --s3: 48.07px;
+      --s4: 41.8px;
+    }
+
+    .opening-title {
+      left: 72px;
+      top: 48px;
+      width: 780px;
+      font-size: 40px;
+    }
+
+    .opening-accent {
+      left: 1040px;
+      top: 52px;
+      height: 5px;
+      --s1: 50.88px;
+      --s2: 39.75px;
+      --s3: 36.57px;
+      --s4: 31.8px;
+    }
+
+    .history-period {
+      position: absolute;
+      left: 72px;
+      top: 108px;
+      width: 300px;
+      height: 30px;
+      color: var(--muted);
+      font-size: 20.7px;
+      line-height: 1.2;
+    }
+
+    .history-main {
+      position: absolute;
+      top: 148px;
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .history-main.web {
+      left: 72px;
+      width: 390px;
+    }
+
+    .history-main.desktop {
+      left: 582px;
+      width: 330px;
+    }
+
+    .history-now {
+      position: absolute;
+      left: 582px;
+      top: 108px;
+      width: 110px;
+      height: 28px;
+      color: var(--red);
+      font-size: 20.7px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .history-arrow {
+      position: absolute;
+      left: 505px;
+      top: 166px;
+      width: 48px;
+      height: 2px;
+      background: var(--red);
+    }
+
+    .history-arrow::after {
+      content: "";
+      position: absolute;
+      right: -1px;
+      top: -4px;
+      width: 0;
+      height: 0;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+      border-left: 8px solid var(--red);
+    }
+
+    .opening-rule {
+      left: 72px;
+      top: 225px;
+      width: 1136px;
+      height: 1px;
+    }
+
+    .question {
+      position: absolute;
+      margin: 0;
+      font-size: 39px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .question-one {
+      left: 72px;
+      top: 254px;
+      width: 500px;
+      height: 54px;
+    }
+
+    .question-followup {
+      position: absolute;
+      left: 72px;
+      top: 306px;
+      width: 360px;
+      height: 36px;
+      color: var(--muted);
+      font-size: 28px;
+      line-height: 1.2;
+    }
+
+    .answer {
+      position: absolute;
+      top: 368px;
+    }
+
+    .answer.environment {
+      left: 72px;
+      width: 250px;
+    }
+
+    .answer.customization {
+      left: 338px;
+      width: 220px;
+    }
+
+    .answer h3 {
+      margin: 0;
+      font-size: 30.7px;
+      line-height: 1.22;
+    }
+
+    .answer.environment h3 {
+      color: var(--red);
+    }
+
+    .answer.customization h3 {
+      color: var(--amber-ink);
+    }
+
+    .answer p {
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: 22.7px;
+      line-height: 1.35;
+    }
+
+    .center-rule {
+      left: 612px;
+      top: 254px;
+      width: 1px;
+      height: 380px;
+    }
+
+    .question-two {
+      left: 650px;
+      top: 254px;
+      width: 548px;
+      height: 106px;
+      line-height: 1.35;
+    }
+
+    .engineering-grid {
+      position: absolute;
+      left: 650px;
+      top: 384px;
+      display: grid;
+      grid-template-columns: 170px 170px 168px;
+      column-gap: 20px;
+    }
+
+    .engineering h3 {
+      height: 60px;
+      margin: 0;
+      font-size: 24.7px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .engineering:nth-child(1) h3 {
+      color: var(--yellow-ink);
+    }
+
+    .engineering:nth-child(2) h3 {
+      color: var(--coral-ink);
+    }
+
+    .engineering:nth-child(3) h3 {
+      color: var(--red);
+    }
+
+    .engineering p {
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: 22.7px;
+      line-height: 1.35;
+    }
+
+    .chats-title {
+      left: 72px;
+      top: 76px;
+      width: 880px;
+      font-size: 48px;
+    }
+
+    .chats-accent {
+      left: 72px;
+      top: 48px;
+      height: 5px;
+      --s1: 47.36px;
+      --s2: 37px;
+      --s3: 34.04px;
+      --s4: 29.6px;
+    }
+
+    .task-criteria {
+      position: absolute;
+      left: 72px;
+      top: 137px;
+      width: 800px;
+      height: 34px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 22.7px;
+      line-height: 1.25;
+    }
+
+    .chat-grid {
+      position: absolute;
+      left: 72px;
+      top: 184px;
+      display: grid;
+      grid-template-columns: repeat(3, 368px);
+      column-gap: 16px;
+      width: 1136px;
+      height: 466px;
+    }
+
+    .chat-card {
+      position: relative;
+      height: 466px;
+      overflow: hidden;
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    .chat-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 6px;
+      background: var(--card-accent);
+    }
+
+    .chat-card:nth-child(1) {
+      --card-accent: var(--yellow);
+    }
+
+    .chat-card:nth-child(2) {
+      --card-accent: var(--amber);
+    }
+
+    .chat-card:nth-child(3) {
+      --card-accent: var(--coral);
+    }
+
+    .chat-card h3 {
+      position: absolute;
+      left: 22px;
+      top: 21px;
+      width: 324px;
+      height: 42px;
+      margin: 0;
+      font-size: 29.3px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .role {
+      position: absolute;
+      left: 24px;
+      width: 70px;
+      height: 26px;
+      margin: 0;
+      color: var(--faint);
+      font-size: 18.7px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .role.user {
+      top: 77px;
+    }
+
+    .role.model {
+      top: 287px;
+    }
+
+    .bubble {
+      position: absolute;
+      left: 22px;
+      width: 324px;
+      border-radius: 12px;
+    }
+
+    .bubble.user {
+      top: 106px;
+      height: 160px;
+      padding: 17px 18px;
+      background: var(--ink);
+      color: var(--surface);
+      font-size: 24px;
+      line-height: 1.4;
+      white-space: pre-line;
+    }
+
+    .chat-card:first-child .bubble.user {
+      font-size: 25.3px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .bubble.model {
+      top: 316px;
+      display: grid;
+      height: 112px;
+      place-items: center;
+      padding: 14px 22px;
+      border: 1px solid var(--rule-light);
+      background: var(--mist);
+      color: var(--muted);
+      font-size: 24px;
+      line-height: 1.35;
+      text-align: center;
+      white-space: pre-line;
+    }
+
+    .chat-card:first-child .bubble.model {
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    .practice-title {
+      left: 72px;
+      top: 54px;
+      width: 760px;
+      font-size: 56px;
+    }
+
+    .practice-accent {
+      left: 1027px;
+      top: 53px;
+      height: 5px;
+      --s1: 57.76px;
+      --s2: 45.12px;
+      --s3: 41.51px;
+      --s4: 36.1px;
+    }
+
+    .practice-subtitle {
+      position: absolute;
+      left: 72px;
+      top: 124px;
+      width: 920px;
+      height: 38px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 24px;
+      line-height: 1.3;
+    }
+
+    .paper-zone {
+      position: absolute;
+      top: 194px;
+      height: 446px;
+      border: 1px solid var(--rule);
+      background: var(--paper-bright);
+    }
+
+    .paper-zone.template {
+      left: 72px;
+      width: 816px;
+    }
+
+    .paper-zone.annotation {
+      left: 928px;
+      width: 280px;
+    }
+
+    .paper-zone.annotation::before {
+      content: "";
+      position: absolute;
+      left: -1px;
+      top: -1px;
+      width: 4px;
+      height: calc(100% + 2px);
+      background: var(--red);
+    }
+
+    .placeholder-frame {
+      position: absolute;
+      border: 1px dashed var(--rule);
+    }
+
+    .template .placeholder-frame {
+      left: 39px;
+      top: 51px;
+      width: 736px;
+      height: 342px;
+    }
+
+    .annotation .placeholder-frame {
+      left: 23px;
+      top: 51px;
+      width: 232px;
+      height: 342px;
+    }
+
+    .placeholder-copy {
+      position: absolute;
+      margin: 0;
+      color: var(--red);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .template .placeholder-copy {
+      left: 74px;
+      top: 188px;
+      width: 668px;
+      height: 66px;
+      font-size: 36px;
+      line-height: 1.2;
+    }
+
+    .annotation .placeholder-copy {
+      left: 43px;
+      top: 174px;
+      width: 192px;
+      height: 98px;
+      font-size: 28px;
+      line-height: 1.25;
+    }
+
+    .decision-title {
+      left: 72px;
+      top: 56px;
+      width: 450px;
+      font-size: 48px;
+      line-height: 1.08;
+    }
+
+    .decision-premise {
+      position: absolute;
+      left: 72px;
+      top: 198px;
+      width: 410px;
+      height: 34px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 24px;
+      line-height: 1.25;
+    }
+
+    .decision-accent {
+      left: 24px;
+      top: 54px;
+      --s1: 65.6px;
+      --s2: 51.25px;
+      --s3: 47.15px;
+      --s4: 41px;
+    }
+
+    .action {
+      position: absolute;
+      left: 98px;
+      width: 398px;
+      padding-left: 24px;
+    }
+
+    .action::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 4px;
+      height: 105px;
+    }
+
+    .action.rewrite {
+      top: 256px;
+    }
+
+    .action.rewrite::before {
+      background: var(--red);
+    }
+
+    .action.continue {
+      top: 430px;
+    }
+
+    .action.continue::before {
+      background: var(--amber);
+    }
+
+    .action h3 {
+      min-height: 44px;
+      margin: 0;
+      font-size: 33.3px;
+      line-height: 1.2;
+    }
+
+    .action.rewrite h3 {
+      color: var(--red);
+    }
+
+    .action.continue h3 {
+      color: var(--amber-ink);
+      font-size: 30px;
+    }
+
+    .action p {
+      margin: 9px 0 0;
+      color: var(--ink);
+      font-size: 23.3px;
+      line-height: 1.35;
+    }
+
+    .decision-mid-rule {
+      left: 72px;
+      top: 397px;
+      width: 430px;
+      height: 1px;
+    }
+
+    .evidence-panel {
+      position: absolute;
+      left: 552px;
+      width: 656px;
+      border: 1px dashed var(--rule);
+      background: var(--mist);
+    }
+
+    .evidence-panel.lost {
+      top: 88px;
+      height: 270px;
+    }
+
+    .lost-title {
+      position: absolute;
+      left: 44px;
+      top: 74px;
+      width: 568px;
+      margin: 0;
+      font-size: 33.3px;
+      font-weight: 700;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .lost-copy {
+      position: absolute;
+      left: 44px;
+      top: 128px;
+      width: 568px;
+      height: 34px;
+      margin: 0;
+      color: var(--red);
+      font-size: 22.7px;
+      line-height: 1.25;
+      text-align: center;
+    }
+
+    .comparison-heading {
+      position: absolute;
+      left: 552px;
+      width: 170px;
+      height: 34px;
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .comparison-heading.ordinary {
+      top: 395px;
+      color: var(--muted);
+    }
+
+    .comparison-heading.harness {
+      top: 507px;
+      color: var(--red);
+      height: 58px;
+      line-height: 1.15;
+    }
+
+    .node {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 18.7px;
+      line-height: 1.1;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .ordinary .node {
+      top: 432px;
+      width: 112px;
+      height: 46px;
+      font-size: 18.7px;
+    }
+
+    .node-a {
+      left: 660px;
+    }
+
+    .node-b {
+      left: 784px;
+    }
+
+    .node-c {
+      left: 908px;
+    }
+
+    .node-d {
+      left: 1032px;
+    }
+
+    .flow-arrow {
+      position: absolute;
+      height: 1px;
+      background: var(--faint);
+    }
+
+    .flow-arrow::after {
+      content: "";
+      position: absolute;
+      right: -1px;
+      top: -3px;
+      width: 0;
+      height: 0;
+      border-top: 4px solid transparent;
+      border-bottom: 4px solid transparent;
+      border-left: 6px solid var(--faint);
+    }
+
+    .ordinary .arrow-1,
+    .ordinary .arrow-2,
+    .ordinary .arrow-3 {
+      top: 455px;
+      width: 12px;
+    }
+
+    .ordinary .arrow-1 {
+      left: 772px;
+    }
+
+    .ordinary .arrow-2 {
+      left: 896px;
+    }
+
+    .ordinary .arrow-3 {
+      left: 1020px;
+    }
+
+    .harness-message,
+    .harness-reply {
+      top: 576px;
+      height: 40px;
+      font-size: 18.7px;
+    }
+
+    .harness-message {
+      left: 660px;
+      width: 116px;
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--surface);
+    }
+
+    .harness-reply {
+      left: 1090px;
+      width: 118px;
+    }
+
+    .harness-loop {
+      position: absolute;
+      left: 790px;
+      top: 536px;
+      width: 286px;
+      height: 92px;
+      border: 1px solid var(--rule-light);
+      border-radius: 10px;
+      background: var(--red-soft);
+    }
+
+    .harness-loop-label {
+      position: absolute;
+      left: 18px;
+      top: 10px;
+      width: 250px;
+      height: 24px;
+      margin: 0;
+      color: var(--red);
+      font-size: 18.7px;
+      font-weight: 700;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .loop-node {
+      position: absolute;
+      top: 40px;
+      display: grid;
+      height: 40px;
+      place-items: center;
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 18.7px;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .loop-model-call {
+      left: 14px;
+      width: 50px;
+    }
+
+    .loop-tool-call {
+      left: 76px;
+      width: 58px;
+    }
+
+    .loop-result {
+      left: 146px;
+      width: 74px;
+    }
+
+    .loop-model-result {
+      left: 232px;
+      width: 50px;
+    }
+
+    .loop-arrow {
+      position: absolute;
+      top: 60px;
+      width: 12px;
+      height: 1px;
+      background: var(--red);
+    }
+
+    .loop-arrow::after {
+      content: "";
+      position: absolute;
+      right: -1px;
+      top: -3px;
+      width: 0;
+      height: 0;
+      border-top: 4px solid transparent;
+      border-bottom: 4px solid transparent;
+      border-left: 6px solid var(--red);
+    }
+
+    .loop-arrow-1 {
+      left: 64px;
+    }
+
+    .loop-arrow-2 {
+      left: 134px;
+    }
+
+    .loop-arrow-3 {
+      left: 220px;
+    }
+
+    .harness-arrow-in {
+      left: 776px;
+      top: 596px;
+      width: 14px;
+    }
+
+    .harness-arrow-out {
+      left: 1076px;
+      top: 596px;
+      width: 14px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .slide {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" aria-label="Agent 使用入门，共 5 页">
+    <div class="deck" id="deck">
+      <section class="slide is-active" aria-hidden="false" aria-label="第 1 页，封面">
+        <span class="accent-scale cover-accent" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <h1 class="cover-title">Agent 使用入门</h1>
+      </section>
+
+      <section class="slide" aria-hidden="true" aria-label="第 2 页，历史与两个问题">
+        <span class="accent-scale opening-accent" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <h2 class="slide-title opening-title">从网页 AI 到桌面 Harness</h2>
+
+        <p class="history-period">2022 年底至 2023 年初</p>
+        <p class="history-main web">网页端与手机端，一问一答</p>
+        <span class="history-arrow" aria-hidden="true"></span>
+        <p class="history-now">现在</p>
+        <p class="history-main desktop">桌面端 Harness</p>
+
+        <span class="rule opening-rule" aria-hidden="true"></span>
+
+        <h2 class="question question-one">桌面端 AI 多了什么功能？</h2>
+        <p class="question-followup">有什么用？</p>
+        <article class="answer environment">
+          <h3>共享工作环境</h3>
+          <p>直接使用文件、材料与已有环境</p>
+        </article>
+        <article class="answer customization">
+          <h3>可定制性</h3>
+          <p>开发者提示词<br>Skill<br>工具</p>
+        </article>
+
+        <span class="rule center-rule" aria-hidden="true"></span>
+
+        <h2 class="question question-two">怎样利用这些功能，<br>提高效率、保证质量？</h2>
+        <div class="engineering-grid">
+          <article class="engineering">
+            <h3>Prompt<br>Engineering</h3>
+            <p>怎样把任务说清楚</p>
+          </article>
+          <article class="engineering">
+            <h3>Context<br>Engineering</h3>
+            <p>让哪些信息进入上下文</p>
+          </article>
+          <article class="engineering">
+            <h3>Harness<br>Engineering</h3>
+            <p>怎样组织并执行</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="slide" aria-hidden="true" aria-label="第 3 页，三种 Prompt">
+        <span class="accent-scale chats-accent" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <h2 class="slide-title chats-title">同一项任务，三种 Prompt</h2>
+        <p class="task-criteria">同一份原始材料，同一项 HTML Slide 任务</p>
+
+        <div class="chat-grid">
+          <article class="chat-card">
+            <h3>简短提示</h3>
+            <p class="role user">用户</p>
+            <div class="bubble user">模仿 XXXX 的风格，根据 XXX 的内容，给我做一个 HTML Slide</div>
+            <p class="role model">模型</p>
+            <div class="bubble model">大肥鱼疑惑表情包
+素材待补</div>
+          </article>
+
+          <article class="chat-card">
+            <h3>自然段 Prompt</h3>
+            <p class="role user">用户</p>
+            <div class="bubble user">自然段 Prompt
+待补</div>
+            <p class="role model">模型</p>
+            <div class="bubble model">已深度思考 30s</div>
+          </article>
+
+          <article class="chat-card">
+            <h3>结构化 Prompt</h3>
+            <p class="role user">用户</p>
+            <div class="bubble user">结构化 Prompt
+待补</div>
+            <p class="role model">模型</p>
+            <div class="bubble model">已深度思考 30s</div>
+          </article>
+        </div>
+      </section>
+
+      <section class="slide" aria-hidden="true" aria-label="第 4 页，Prompt 的良好实践">
+        <span class="accent-scale practice-accent" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <h2 class="slide-title practice-title">Prompt 的良好实践</h2>
+        <p class="practice-subtitle">主流模型厂商的共通建议，归纳后形成可复用模板</p>
+
+        <section class="paper-zone template" aria-label="模板正文">
+          <div class="placeholder-frame" aria-hidden="true"></div>
+          <p class="placeholder-copy">模板正文待补</p>
+        </section>
+
+        <section class="paper-zone annotation" aria-label="各项说明">
+          <div class="placeholder-frame" aria-hidden="true"></div>
+          <p class="placeholder-copy">各项说明<br>待补</p>
+        </section>
+      </section>
+
+      <section class="slide" aria-hidden="true" aria-label="第 5 页，接着改还是重跑">
+        <span class="accent-scale vertical decision-accent" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <h2 class="slide-title decision-title">不满意后，<br>接着改还是重跑？</h2>
+        <p class="decision-premise">按要求性质决定</p>
+
+        <article class="action rewrite">
+          <h3>原本就应说清楚的要求</h3>
+          <p>整理原提示词，重新跑</p>
+        </article>
+        <span class="rule decision-mid-rule" aria-hidden="true"></span>
+        <article class="action continue">
+          <h3>任务开始后才发现的新需求</h3>
+          <p>保留已有改动，接着改</p>
+        </article>
+
+        <section class="evidence-panel lost" aria-label="Lost in the Middle 图位">
+          <h3 class="lost-title">Lost in the Middle</h3>
+          <p class="lost-copy">原始实验图待选</p>
+        </section>
+
+        <section class="ordinary" aria-label="普通多轮">
+          <h3 class="comparison-heading ordinary">普通多轮</h3>
+          <span class="node node-a">用户消息 A</span>
+          <span class="node node-b">模型回复 A</span>
+          <span class="node node-c">用户消息 B</span>
+          <span class="node node-d">模型回复 B</span>
+          <span class="flow-arrow arrow-1" aria-hidden="true"></span>
+          <span class="flow-arrow arrow-2" aria-hidden="true"></span>
+          <span class="flow-arrow arrow-3" aria-hidden="true"></span>
+        </section>
+
+        <section class="harness" aria-label="Harness 多轮调用">
+          <h3 class="comparison-heading harness">Harness<br>多轮调用</h3>
+          <span class="node harness-message">一次用户消息</span>
+          <span class="flow-arrow harness-arrow-in" aria-hidden="true"></span>
+          <div class="harness-loop">
+            <p class="harness-loop-label">内部调用</p>
+            <span class="loop-node loop-model-call">模型</span>
+            <span class="loop-arrow loop-arrow-1" aria-hidden="true"></span>
+            <span class="loop-node loop-tool-call">工具</span>
+            <span class="loop-arrow loop-arrow-2" aria-hidden="true"></span>
+            <span class="loop-node loop-result">工具结果</span>
+            <span class="loop-arrow loop-arrow-3" aria-hidden="true"></span>
+            <span class="loop-node loop-model-result">模型</span>
+          </div>
+          <span class="flow-arrow harness-arrow-out" aria-hidden="true"></span>
+          <span class="node harness-reply">回复</span>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <p class="sr-only" id="status" aria-live="polite">第 1 页，共 5 页</p>
+
+  <script>
+    (() => {
+      const deck = document.querySelector("#deck");
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const status = document.querySelector("#status");
+      let current = 0;
+      let resizeFrame = 0;
+
+      function clampPage(value) {
+        return Math.max(0, Math.min(slides.length - 1, value));
+      }
+
+      function updateScale() {
+        const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+        deck.style.setProperty("--scale", String(scale));
+        document.documentElement.classList.add("is-ready");
+      }
+
+      function queueScale() {
+        cancelAnimationFrame(resizeFrame);
+        resizeFrame = requestAnimationFrame(updateScale);
+      }
+
+      function initialPage() {
+        const value = Number.parseInt(window.location.hash.replace("#", ""), 10);
+        return Number.isFinite(value) ? clampPage(value - 1) : 0;
+      }
+
+      function render(page) {
+        current = clampPage(page);
+        slides.forEach((slide, index) => {
+          const isActive = index === current;
+          slide.classList.toggle("is-active", isActive);
+          slide.setAttribute("aria-hidden", String(!isActive));
+          slide.inert = !isActive;
+        });
+        status.textContent = `第 ${current + 1} 页，共 ${slides.length} 页`;
+        try {
+          history.replaceState(null, "", `#${current + 1}`);
+        } catch (_) {
+          window.location.hash = String(current + 1);
+        }
+      }
+
+      function move(delta) {
+        const next = clampPage(current + delta);
+        if (next === current) {
+          status.textContent = delta < 0 ? "已经是第一页" : "已经是最后一页";
+          return;
+        }
+        render(next);
+      }
+
+      function handleKeydown(event) {
+        if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+        switch (event.key) {
+          case "ArrowRight":
+          case "ArrowDown":
+          case "PageDown":
+          case " ":
+            event.preventDefault();
+            move(1);
+            break;
+          case "ArrowLeft":
+          case "ArrowUp":
+          case "PageUp":
+            event.preventDefault();
+            move(-1);
+            break;
+          case "Home":
+            event.preventDefault();
+            render(0);
+            break;
+          case "End":
+            event.preventDefault();
+            render(slides.length - 1);
+            break;
+          default:
+            break;
+        }
+      }
+
+      current = initialPage();
+      render(current);
+      updateScale();
+      window.addEventListener("resize", queueScale);
+      window.addEventListener("keydown", handleKeydown);
+    })();
+  </script>
+</body>
+</html>

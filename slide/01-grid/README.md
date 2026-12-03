@@ -1,11 +1,5 @@
-# P1–P5 Grid Prototype
+# P1–P5 Grid HTML Prototype
 
-Build the editable 16:9 PowerPoint deck with the bundled Artifact Tool runtime.
+Open `index.html` directly in a browser for offline presentation. Use the left and right arrow keys, up and down arrow keys, Page Up and Page Down, or the on-screen controls to change slides. Navigation stops at the first and last slides.
 
-```sh
-RUNTIME_NODE="/Users/smy/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node" \
-RUNTIME_NODE_MODULES="/Users/smy/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules" \
-"$RUNTIME_NODE" build.mjs
-```
-
-The script writes `Agent_使用入门_P1-P5_grid原型.pptx` beside itself. The dependency remains external to this directory.
+The five-slide canvas is 1280 × 720 and scales uniformly to the browser window. All slide text and diagrams are native HTML, CSS, and JavaScript with no network dependency.

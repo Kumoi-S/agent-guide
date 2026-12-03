@@ -1,0 +1,1389 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Agent 使用入门｜P1–P5</title>
+  <style>
+    :root {
+      --bg: #f5f7f8;
+      --paper: #ffffff;
+      --ink: #171a1f;
+      --slate: #4b5560;
+      --muted: #7a838d;
+      --hair: #ccd2d7;
+      --soft: #e6eaed;
+      --yellow: #f3c845;
+      --orange: #f28a3a;
+      --red: #d84b3f;
+      --yellow-pale: #fff4cc;
+      --orange-pale: #fce6d7;
+      --red-pale: #f8dfdc;
+      --cool-pale: #ecf0f2;
+      --scale: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: #dfe3e5;
+    }
+
+    body {
+      color: var(--ink);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    #stage {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 1600px;
+      height: 900px;
+      overflow: hidden;
+      background: var(--bg);
+      transform: translate(-50%, -50%) scale(var(--scale));
+      transform-origin: center;
+      outline: none;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: block;
+      overflow: hidden;
+      visibility: hidden;
+      opacity: 0;
+      background: var(--bg);
+      pointer-events: none;
+      transition: opacity 150ms ease;
+    }
+
+    .slide.is-active {
+      visibility: visible;
+      opacity: 1;
+      z-index: 2;
+      pointer-events: auto;
+    }
+
+    .slide-title {
+      position: absolute;
+      top: 58px;
+      left: 84px;
+      max-width: 1220px;
+      margin: 0;
+      font-size: 48px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.035em;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* P1 */
+    .cover-rail {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 22px;
+      background: var(--ink);
+    }
+
+    .cover-copy {
+      position: absolute;
+      top: 245px;
+      left: 88px;
+      width: 900px;
+    }
+
+    .cover-title {
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: -0.045em;
+    }
+
+    .cover-en {
+      display: block;
+      font-family: "Arial Black", "PingFang SC", sans-serif;
+      font-size: 118px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .cover-cn {
+      display: block;
+      margin-top: 18px;
+      font-size: 82px;
+      line-height: 1.12;
+    }
+
+    .cover-rule {
+      width: 620px;
+      height: 2px;
+      margin-top: 58px;
+      background: var(--ink);
+    }
+
+    .spectrum {
+      display: flex;
+      gap: 11px;
+      width: max-content;
+      margin-top: 20px;
+    }
+
+    .spectrum span {
+      display: block;
+      width: 58px;
+      height: 8px;
+    }
+
+    .spectrum span:nth-child(1) {
+      background: var(--yellow);
+    }
+
+    .spectrum span:nth-child(2) {
+      background: var(--orange);
+    }
+
+    .spectrum span:nth-child(3) {
+      background: var(--red);
+    }
+
+    .cover-optics {
+      position: absolute;
+      top: 185px;
+      right: 64px;
+      width: 390px;
+      height: 390px;
+    }
+
+    .optics-ring,
+    .optics-cross,
+    .optics-dot,
+    .optics-handle {
+      position: absolute;
+    }
+
+    .optics-ring {
+      inset: 0;
+      border: 2px solid rgba(75, 85, 96, 0.66);
+      border-radius: 50%;
+    }
+
+    .optics-ring.ring-2 {
+      inset: 62px;
+      border-width: 1.2px;
+      border-color: rgba(75, 85, 96, 0.4);
+    }
+
+    .optics-ring.ring-3 {
+      inset: 130px;
+      border-width: 1px;
+      border-color: rgba(75, 85, 96, 0.24);
+    }
+
+    .optics-cross.horizontal {
+      top: 194px;
+      left: -47px;
+      width: 484px;
+      height: 1px;
+      background: rgba(75, 85, 96, 0.38);
+    }
+
+    .optics-cross.vertical {
+      top: -47px;
+      left: 194px;
+      width: 1px;
+      height: 484px;
+      background: rgba(75, 85, 96, 0.38);
+    }
+
+    .optics-dot {
+      top: 183px;
+      left: 183px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .optics-handle {
+      right: 94px;
+      bottom: 12px;
+      width: 196px;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--ink);
+      transform: rotate(45deg);
+      transform-origin: right center;
+    }
+
+    /* P2 */
+    .timeline {
+      position: absolute;
+      top: 170px;
+      left: 84px;
+      display: grid;
+      grid-template-columns: 1fr 110px 1fr;
+      align-items: center;
+      width: 1432px;
+      height: 92px;
+    }
+
+    .era {
+      display: flex;
+      align-items: baseline;
+      gap: 20px;
+      white-space: nowrap;
+    }
+
+    .era time {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--orange);
+    }
+
+    .era:nth-child(3) time {
+      color: var(--red);
+    }
+
+    .era strong {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .timeline-arrow {
+      position: relative;
+      width: 76px;
+      height: 3px;
+      margin: 0 auto;
+      background: var(--orange);
+    }
+
+    .timeline-arrow::after {
+      position: absolute;
+      top: -7px;
+      right: -1px;
+      width: 0;
+      height: 0;
+      content: "";
+      border-top: 8px solid transparent;
+      border-bottom: 8px solid transparent;
+      border-left: 12px solid var(--orange);
+    }
+
+    .q-block {
+      position: absolute;
+      top: 342px;
+    }
+
+    .q1 {
+      left: 84px;
+      width: 690px;
+    }
+
+    .q2 {
+      left: 900px;
+      width: 610px;
+    }
+
+    .q-index {
+      position: absolute;
+      top: 2px;
+      left: 0;
+      font-family: "Arial Black", sans-serif;
+      font-size: 42px;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--orange);
+    }
+
+    .q2 .q-index {
+      color: var(--red);
+    }
+
+    .q-heading {
+      margin: 0 0 0 82px;
+      font-size: 39px;
+      font-weight: 700;
+      line-height: 1.28;
+      letter-spacing: -0.025em;
+    }
+
+    .q-heading .secondary {
+      color: var(--slate);
+      font-size: 32px;
+    }
+
+    .q-divider {
+      position: absolute;
+      top: 350px;
+      left: 820px;
+      width: 1px;
+      height: 466px;
+      background: var(--hair);
+    }
+
+    .q1-answers {
+      display: grid;
+      gap: 38px;
+      margin-top: 70px;
+      margin-left: 60px;
+    }
+
+    .answer-item {
+      position: relative;
+      padding-left: 34px;
+    }
+
+    .answer-item::before {
+      position: absolute;
+      top: 13px;
+      left: 0;
+      width: 13px;
+      height: 13px;
+      content: "";
+      border-radius: 50%;
+      background: var(--yellow);
+    }
+
+    .answer-item.orange::before {
+      background: var(--orange);
+    }
+
+    .answer-item strong {
+      display: block;
+      font-size: 29px;
+      line-height: 1.3;
+    }
+
+    .answer-item p {
+      margin: 10px 0 0;
+      color: var(--slate);
+      font-size: 20px;
+      line-height: 1.45;
+    }
+
+    .engineering-list {
+      display: grid;
+      gap: 24px;
+      margin-top: 64px;
+      margin-left: 60px;
+    }
+
+    .engineering-row {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      column-gap: 12px;
+      align-items: baseline;
+      min-height: 46px;
+    }
+
+    .engineering-row strong {
+      font-size: 28px;
+      line-height: 1.25;
+    }
+
+    .engineering-row span {
+      color: var(--slate);
+      font-size: 20px;
+      line-height: 1.35;
+    }
+
+    .mini-optics {
+      position: absolute;
+      top: 220px;
+      right: -54px;
+      width: 184px;
+      height: 184px;
+      border: 1.5px solid rgba(75, 85, 96, 0.25);
+      border-radius: 50%;
+    }
+
+    .mini-optics::before,
+    .mini-optics::after {
+      position: absolute;
+      content: "";
+      background: rgba(75, 85, 96, 0.18);
+    }
+
+    .mini-optics::before {
+      top: 91px;
+      left: -30px;
+      width: 244px;
+      height: 1px;
+    }
+
+    .mini-optics::after {
+      top: -30px;
+      left: 91px;
+      width: 1px;
+      height: 244px;
+    }
+
+    .mini-optics span {
+      position: absolute;
+      top: 82px;
+      left: 82px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    /* P3 */
+    .same-task {
+      position: absolute;
+      top: 76px;
+      right: 84px;
+      width: 480px;
+      color: var(--slate);
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.4;
+      text-align: right;
+    }
+
+    .chat-grid {
+      position: absolute;
+      top: 184px;
+      left: 84px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 38px;
+      width: 1432px;
+      height: 660px;
+    }
+
+    .chat-column {
+      position: relative;
+      min-width: 0;
+      padding-top: 24px;
+      border-top: 7px solid var(--yellow);
+    }
+
+    .chat-column:nth-child(2) {
+      border-top-color: var(--orange);
+    }
+
+    .chat-column:nth-child(3) {
+      border-top-color: var(--red);
+    }
+
+    .chat-column h3 {
+      margin: 0;
+      font-size: 31px;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+    }
+
+    .speaker {
+      margin: 30px 0 10px;
+      color: var(--slate);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .bubble {
+      width: calc(100% - 52px);
+      min-height: 182px;
+      margin-left: 52px;
+      padding: 25px 26px;
+      border: 1px solid var(--soft);
+      border-radius: 18px;
+      background: var(--paper);
+      font-size: 19px;
+      line-height: 1.58;
+    }
+
+    .bubble.placeholder {
+      position: relative;
+      border-style: dashed;
+      color: var(--slate);
+    }
+
+    .bubble.placeholder strong {
+      display: block;
+      margin-bottom: 13px;
+      color: var(--ink);
+      font-size: 23px;
+    }
+
+    .placeholder-lines {
+      display: grid;
+      gap: 12px;
+      width: 82%;
+      margin-top: 20px;
+    }
+
+    .placeholder-lines span {
+      display: block;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--hair);
+    }
+
+    .placeholder-lines span:nth-child(2) {
+      width: 76%;
+      background: currentColor;
+      opacity: 0.32;
+    }
+
+    .flow-arrow {
+      position: relative;
+      width: 2px;
+      height: 38px;
+      margin: 12px 0 4px 162px;
+      background: var(--hair);
+    }
+
+    .flow-arrow::after {
+      position: absolute;
+      bottom: -1px;
+      left: -5px;
+      width: 0;
+      height: 0;
+      content: "";
+      border-top: 8px solid var(--hair);
+      border-right: 6px solid transparent;
+      border-left: 6px solid transparent;
+    }
+
+    .model-bubble {
+      display: flex;
+      width: calc(100% - 52px);
+      min-height: 150px;
+      margin-left: 52px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--soft);
+      border-radius: 18px;
+      background: var(--cool-pale);
+      text-align: center;
+    }
+
+    .asset-placeholder {
+      display: grid;
+      gap: 12px;
+      place-items: center;
+      padding: 22px;
+      border: 1px dashed var(--orange);
+      border-radius: 16px;
+      background: var(--orange-pale);
+      color: var(--orange);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .asset-icon {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      border: 1px solid var(--orange);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .asset-icon::before {
+      position: absolute;
+      top: 23px;
+      left: 15px;
+      width: 24px;
+      height: 17px;
+      content: "";
+      border: 2px solid var(--orange);
+      border-radius: 50%;
+    }
+
+    .asset-icon::after {
+      position: absolute;
+      top: 16px;
+      right: 4px;
+      width: 12px;
+      height: 12px;
+      content: "";
+      border-top: 2px solid var(--orange);
+      border-right: 2px solid var(--orange);
+      transform: rotate(35deg);
+    }
+
+    .thinking {
+      display: grid;
+      gap: 13px;
+      place-items: center;
+    }
+
+    .thinking-dots {
+      display: flex;
+      gap: 7px;
+    }
+
+    .thinking-dots i {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--yellow);
+    }
+
+    .thinking-dots i:nth-child(2) {
+      background: var(--orange);
+    }
+
+    .thinking-dots i:nth-child(3) {
+      background: var(--red);
+    }
+
+    .thinking strong {
+      color: var(--slate);
+      font-size: 22px;
+    }
+
+    .response-note {
+      width: calc(100% - 52px);
+      margin: 12px 0 0 52px;
+      color: var(--slate);
+      font-size: 16px;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    /* P4 */
+    .template-board {
+      position: absolute;
+      top: 182px;
+      left: 84px;
+      width: 1432px;
+      height: 610px;
+      border: 1px solid var(--soft);
+      border-radius: 16px;
+      background: var(--paper);
+    }
+
+    .template-board h3 {
+      position: absolute;
+      top: 34px;
+      margin: 0;
+      font-size: 25px;
+      line-height: 1.25;
+    }
+
+    .template-board .template-heading {
+      left: 38px;
+      width: 790px;
+    }
+
+    .template-board .explain-heading {
+      left: 1012px;
+      width: 380px;
+      color: var(--orange);
+    }
+
+    .template-panel,
+    .explain-panel {
+      position: absolute;
+      top: 112px;
+      height: 430px;
+      padding: 34px 38px;
+      border: 1px dashed;
+      border-radius: 10px;
+    }
+
+    .template-panel {
+      left: 36px;
+      width: 846px;
+      border-color: var(--slate);
+      background: var(--cool-pale);
+      color: var(--slate);
+    }
+
+    .explain-panel {
+      left: 1012px;
+      width: 380px;
+      border-color: var(--orange);
+      background: var(--orange-pale);
+      color: var(--orange);
+    }
+
+    .template-panel strong,
+    .explain-panel strong {
+      display: block;
+      font-size: 34px;
+      line-height: 1.25;
+    }
+
+    .correspondence {
+      position: absolute;
+      top: 284px;
+      left: 903px;
+      width: 86px;
+      height: 136px;
+    }
+
+    .correspondence-label {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 84px;
+      color: var(--slate);
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      transform: translateX(-50%);
+    }
+
+    .correspondence-arrow {
+      position: absolute;
+      top: 70px;
+      left: 5px;
+      width: 76px;
+      height: 2px;
+      background: var(--orange);
+    }
+
+    .correspondence-arrow::before,
+    .correspondence-arrow::after {
+      position: absolute;
+      top: -5px;
+      width: 0;
+      height: 0;
+      content: "";
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+    }
+
+    .correspondence-arrow::before {
+      left: 0;
+      border-right: 8px solid var(--orange);
+    }
+
+    .correspondence-arrow::after {
+      right: 0;
+      border-left: 8px solid var(--orange);
+    }
+
+    .viewfinder {
+      position: absolute;
+      top: 48px;
+      left: 7px;
+      width: 72px;
+      height: 80px;
+    }
+
+    .viewfinder::before,
+    .viewfinder::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+    }
+
+    .viewfinder::before {
+      background:
+        linear-gradient(var(--orange), var(--orange)) left top / 18px 1px no-repeat,
+        linear-gradient(var(--orange), var(--orange)) left top / 1px 18px no-repeat,
+        linear-gradient(var(--orange), var(--orange)) right top / 18px 1px no-repeat,
+        linear-gradient(var(--orange), var(--orange)) right top / 1px 18px no-repeat,
+        linear-gradient(var(--orange), var(--orange)) left bottom / 18px 1px no-repeat,
+        linear-gradient(var(--orange), var(--orange)) left bottom / 1px 18px no-repeat,
+        linear-gradient(var(--orange), var(--orange)) right bottom / 18px 1px no-repeat,
+        linear-gradient(var(--orange), var(--orange)) right bottom / 1px 18px no-repeat;
+    }
+
+    /* P5 */
+    .p5-title {
+      max-width: 1160px;
+    }
+
+    .p5-question {
+      position: absolute;
+      top: 78px;
+      right: 84px;
+      color: var(--slate);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .evidence-placeholder {
+      position: absolute;
+      top: 170px;
+      left: 84px;
+      display: grid;
+      width: 612px;
+      height: 360px;
+      place-items: center;
+      border: 1px dashed var(--slate);
+      border-radius: 12px;
+      background: var(--cool-pale);
+      color: var(--slate);
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .source-note {
+      position: absolute;
+      top: 548px;
+      left: 86px;
+      color: var(--muted);
+      font-family: "Arial", sans-serif;
+      font-size: 14px;
+    }
+
+    .research-line {
+      position: absolute;
+      left: 84px;
+      width: 620px;
+      margin: 0;
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .research-line.one {
+      top: 596px;
+    }
+
+    .research-line.two {
+      top: 640px;
+    }
+
+    .research-caveat {
+      position: absolute;
+      top: 692px;
+      left: 84px;
+      width: 620px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .p5-divider {
+      position: absolute;
+      top: 174px;
+      left: 736px;
+      width: 1px;
+      height: 542px;
+      background: var(--hair);
+    }
+
+    .turn-heading,
+    .harness-heading {
+      position: absolute;
+      left: 770px;
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.25;
+    }
+
+    .turn-heading {
+      top: 174px;
+    }
+
+    .harness-heading {
+      top: 330px;
+    }
+
+    .turn-note,
+    .harness-note {
+      position: absolute;
+      right: 84px;
+      width: 430px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+      text-align: right;
+    }
+
+    .turn-note {
+      top: 182px;
+    }
+
+    .harness-note {
+      top: 338px;
+    }
+
+    .message-row {
+      position: absolute;
+      top: 226px;
+      left: 770px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .message-token {
+      display: grid;
+      min-width: 68px;
+      height: 68px;
+      padding: 0 12px;
+      place-items: center;
+      border: 1px solid var(--hair);
+      border-radius: 10px;
+      background: var(--paper);
+      color: var(--slate);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.3;
+      text-align: center;
+    }
+
+    .message-token.initial {
+      width: 136px;
+      border-color: var(--yellow);
+      background: var(--yellow-pale);
+    }
+
+    .message-token.recent {
+      width: 136px;
+      border-color: var(--red);
+      background: var(--red-pale);
+    }
+
+    .message-token.modified {
+      width: 92px;
+      border-color: var(--orange);
+      background: var(--orange-pale);
+    }
+
+    .context-stack {
+      position: absolute;
+      top: 392px;
+      left: 770px;
+      width: 735px;
+      height: 190px;
+    }
+
+    .stack-layer {
+      position: absolute;
+      height: 126px;
+      border-radius: 12px;
+    }
+
+    .stack-layer.back {
+      top: 0;
+      left: 44px;
+      width: 690px;
+      border: 1px solid var(--soft);
+      background: var(--cool-pale);
+    }
+
+    .stack-layer.middle {
+      top: 18px;
+      left: 22px;
+      width: 690px;
+      border: 1px solid var(--yellow);
+      background: var(--yellow-pale);
+    }
+
+    .stack-layer.front {
+      top: 36px;
+      left: 0;
+      display: flex;
+      width: 690px;
+      padding: 24px 30px;
+      align-items: center;
+      justify-content: space-between;
+      border: 1.2px solid var(--orange);
+      background: var(--paper);
+    }
+
+    .stack-layer.front strong {
+      color: var(--red);
+      font-size: 24px;
+    }
+
+    .stack-layer.front span {
+      color: var(--slate);
+      font-size: 18px;
+    }
+
+    .turn-keypoint {
+      position: absolute;
+      top: 624px;
+      left: 755px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      color: var(--ink);
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .turn-keypoint::before {
+      width: 12px;
+      height: 12px;
+      content: "";
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .decision-row {
+      position: absolute;
+      top: 748px;
+      left: 84px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 86px;
+      width: 1432px;
+    }
+
+    .decision {
+      display: flex;
+      min-height: 76px;
+      padding-left: 22px;
+      align-items: center;
+      border-left: 7px solid var(--yellow);
+    }
+
+    .decision.run {
+      border-left-color: var(--red);
+    }
+
+    .decision h3 {
+      width: 190px;
+      margin: 0;
+      font-size: 25px;
+      line-height: 1.25;
+    }
+
+    .decision p {
+      margin: 0;
+      color: var(--slate);
+      font-size: 18px;
+      line-height: 1.5;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .slide {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="stage" tabindex="0" aria-label="Agent 使用入门幻灯片">
+    <section class="slide is-active" aria-label="第 1 页，封面">
+      <div class="cover-rail" aria-hidden="true"></div>
+      <div class="cover-copy">
+        <h1 class="cover-title">
+          <span class="cover-en">Agent</span>
+          <span class="cover-cn">使用入门</span>
+        </h1>
+        <div class="cover-rule" aria-hidden="true"></div>
+        <div class="spectrum" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+      <div class="cover-optics" aria-hidden="true">
+        <span class="optics-ring"></span>
+        <span class="optics-ring ring-2"></span>
+        <span class="optics-ring ring-3"></span>
+        <span class="optics-cross horizontal"></span>
+        <span class="optics-cross vertical"></span>
+        <span class="optics-dot"></span>
+        <span class="optics-handle"></span>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="第 2 页，网页端到桌面端">
+      <h2 class="slide-title">从网页对话，到共享工作环境</h2>
+
+      <div class="timeline">
+        <div class="era">
+          <time>2022–2023</time>
+          <strong>网页 / 手机 AI</strong>
+        </div>
+        <div class="timeline-arrow" aria-hidden="true"></div>
+        <div class="era">
+          <time>最近大半年</time>
+          <strong>桌面端 Harness</strong>
+        </div>
+      </div>
+
+      <article class="q-block q1">
+        <div class="q-index" aria-hidden="true">01</div>
+        <h3 class="q-heading">多了什么功能？<br><span class="secondary">有什么用？</span></h3>
+        <div class="q1-answers">
+          <div class="answer-item">
+            <strong>共享工作环境</strong>
+            <p>材料与成果在同一个工作区</p>
+          </div>
+          <div class="answer-item orange">
+            <strong>可定制性</strong>
+            <p>开发者提示词 · Skill · 工具</p>
+          </div>
+        </div>
+      </article>
+
+      <div class="q-divider" aria-hidden="true"></div>
+
+      <article class="q-block q2">
+        <div class="q-index" aria-hidden="true">02</div>
+        <h3 class="q-heading">怎么利用这些功能，<br><span class="secondary">提高效率、保证质量？</span></h3>
+        <div class="engineering-list">
+          <div class="engineering-row">
+            <strong>Prompt Engineering</strong>
+            <span>把任务交代清楚</span>
+          </div>
+          <div class="engineering-row">
+            <strong>Context Engineering</strong>
+            <span>组织模型看到的信息</span>
+          </div>
+          <div class="engineering-row">
+            <strong>Harness Engineering</strong>
+            <span>让工具与执行接起来</span>
+          </div>
+        </div>
+      </article>
+
+      <div class="mini-optics" aria-hidden="true"><span></span></div>
+    </section>
+
+    <section class="slide" aria-label="第 3 页，三种提示词">
+      <h2 class="slide-title">同一个任务，三种交代</h2>
+      <p class="same-task">同一项 HTML Slide 任务 · 同一份原始材料</p>
+
+      <div class="chat-grid">
+        <article class="chat-column">
+          <h3>一句话许愿</h3>
+          <div class="speaker">用户</div>
+          <div class="bubble">模仿 XXXX 的风格，<br>根据 XXX 的内容，<br>给我做一个 HTML Slide</div>
+          <div class="flow-arrow" aria-hidden="true"></div>
+          <div class="speaker">模型</div>
+          <div class="model-bubble">
+            <div class="asset-placeholder">
+              <span class="asset-icon" aria-hidden="true"></span>
+              <span>大肥鱼疑惑表情包 · 待补</span>
+            </div>
+          </div>
+          <p class="response-note">具体提示词与参考素材待补</p>
+        </article>
+
+        <article class="chat-column">
+          <h3>自然段</h3>
+          <div class="speaker">用户</div>
+          <div class="bubble placeholder">
+            <strong>自然段需求</strong>
+            具体提示词待补
+            <div class="placeholder-lines" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+          <div class="flow-arrow" aria-hidden="true"></div>
+          <div class="speaker">模型</div>
+          <div class="model-bubble">
+            <div class="thinking">
+              <span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <strong>已深度思考 30s</strong>
+            </div>
+          </div>
+          <p class="response-note">把想到的要求写在同一段里</p>
+        </article>
+
+        <article class="chat-column">
+          <h3>结构化</h3>
+          <div class="speaker">用户</div>
+          <div class="bubble placeholder">
+            <strong>结构化 Prompt</strong>
+            具体提示词待补
+            <div class="placeholder-lines" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+          <div class="flow-arrow" aria-hidden="true"></div>
+          <div class="speaker">模型</div>
+          <div class="model-bubble">
+            <div class="thinking">
+              <span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <strong>已深度思考 30s</strong>
+            </div>
+          </div>
+          <p class="response-note">按模板分栏整理，信息可能更完整</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="第 4 页，Prompt 的良好实践">
+      <h2 class="slide-title">Prompt 的良好实践</h2>
+
+      <div class="template-board">
+        <h3 class="template-heading">主流模型共通的 Prompt 模板</h3>
+        <h3 class="explain-heading">逐项说明</h3>
+
+        <div class="template-panel">
+          <strong>模板正文 · 待补</strong>
+        </div>
+        <div class="explain-panel">
+          <strong>逐项说明 · 待补</strong>
+        </div>
+
+        <div class="correspondence" aria-label="模板与说明逐项对应">
+          <span class="correspondence-label">逐项对应</span>
+          <span class="viewfinder" aria-hidden="true"></span>
+          <span class="correspondence-arrow" aria-hidden="true"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="第 5 页，接着改还是重新跑">
+      <h2 class="slide-title p5-title">结果不满意，接着改还是重新跑？</h2>
+      <p class="p5-question">先判断要求何时出现</p>
+
+      <div class="evidence-placeholder">
+        Lost in the Middle<br>
+        原图 / 据原图整理图 · 待选
+      </div>
+      <p class="source-note">Liu et al., TACL 2024</p>
+      <p class="research-line one">信息位于开头或结尾时，通常更易被利用。</p>
+      <p class="research-line two">信息位于中部时，利用效果可能下降。</p>
+      <p class="research-caveat">这是长上下文的位置偏差研究，不等同于每轮对话必然遗忘。</p>
+
+      <div class="p5-divider" aria-hidden="true"></div>
+
+      <h3 class="turn-heading">普通多轮</h3>
+      <p class="turn-note">要求散落在后续消息里</p>
+      <div class="message-row" aria-label="普通多轮消息顺序">
+        <span class="message-token initial">初始要求</span>
+        <span class="message-token">…</span>
+        <span class="message-token modified">修改</span>
+        <span class="message-token modified">补充</span>
+        <span class="message-token">…</span>
+        <span class="message-token recent">近期要求</span>
+      </div>
+
+      <h3 class="harness-heading">Harness 多轮调用</h3>
+      <p class="harness-note">工具结果持续进入同一条上下文</p>
+      <div class="context-stack" aria-label="工具调用结果叠加进上下文">
+        <span class="stack-layer back" aria-hidden="true"></span>
+        <span class="stack-layer middle" aria-hidden="true"></span>
+        <div class="stack-layer front">
+          <strong>工具调用结果</strong>
+          <span>叠加进后续模型看到的上下文</span>
+        </div>
+      </div>
+      <p class="turn-keypoint">一次发送，可能触发多轮模型调用。</p>
+
+      <div class="decision-row">
+        <div class="decision">
+          <h3>继续改</h3>
+          <p>任务后新增的要求<br>保留已有成果</p>
+        </div>
+        <div class="decision run">
+          <h3>整理后重跑</h3>
+          <p>本应在开始前说清的要求<br>回收至 Prompt 前部</p>
+        </div>
+      </div>
+    </section>
+
+    <div id="live" class="sr-only" aria-live="polite"></div>
+  </main>
+
+  <script>
+    (() => {
+      const stage = document.querySelector("#stage");
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const live = document.querySelector("#live");
+      let current = 0;
+
+      function fitStage() {
+        const scale = Math.min(
+          window.innerWidth / 1600,
+          window.innerHeight / 900
+        );
+        document.documentElement.style.setProperty("--scale", String(scale));
+      }
+
+      function showSlide(requestedIndex, announce = true) {
+        const next = Math.max(0, Math.min(slides.length - 1, requestedIndex));
+        if (next === current && slides[current].classList.contains("is-active")) {
+          if (announce) {
+            live.textContent = `第 ${current + 1} 页，共 ${slides.length} 页`;
+          }
+          return;
+        }
+
+        slides[current].classList.remove("is-active");
+        slides[current].setAttribute("aria-hidden", "true");
+        current = next;
+        slides[current].classList.add("is-active");
+        slides[current].setAttribute("aria-hidden", "false");
+
+        if (announce) {
+          live.textContent = `第 ${current + 1} 页，共 ${slides.length} 页`;
+        }
+      }
+
+      function handleKeydown(event) {
+        if (event.altKey || event.ctrlKey || event.metaKey) {
+          return;
+        }
+
+        const forwardKeys = ["ArrowRight", "ArrowDown", "PageDown", " "];
+        const backwardKeys = ["ArrowLeft", "ArrowUp", "PageUp"];
+
+        if (forwardKeys.includes(event.key)) {
+          event.preventDefault();
+          showSlide(current + 1);
+          return;
+        }
+
+        if (backwardKeys.includes(event.key)) {
+          event.preventDefault();
+          showSlide(current - 1);
+          return;
+        }
+
+        if (event.key === "Home") {
+          event.preventDefault();
+          showSlide(0);
+          return;
+        }
+
+        if (event.key === "End") {
+          event.preventDefault();
+          showSlide(slides.length - 1);
+        }
+      }
+
+      slides.forEach((slide, index) => {
+        slide.setAttribute("aria-hidden", index === 0 ? "false" : "true");
+      });
+
+      fitStage();
+      window.addEventListener("resize", fitStage, { passive: true });
+      window.addEventListener("keydown", handleKeydown);
+      stage.addEventListener("click", () => stage.focus());
+      stage.focus();
+    })();
+  </script>
+</body>
+</html>

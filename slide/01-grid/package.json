@@ -1,8 +1,0 @@
-{
-  "name": "agent-guide-p1-p5-grid-prototype",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "build": "node build.mjs"
-  }
-}
