@@ -294,11 +294,18 @@
       border-left: 5px solid var(--red);
     }
 
-    .answer-one p {
-      margin: 0 0 12px;
+    .answer-one .answer-head {
+      margin: 0;
       font-size: 28px;
       font-weight: 700;
       line-height: 1.35;
+    }
+
+    .answer-one .answer-use {
+      margin: 7px 0 18px;
+      color: var(--body);
+      font-size: 15px;
+      line-height: 1.55;
     }
 
     .opening-q2 {
@@ -544,7 +551,7 @@
     .fish-copy {
       margin: 0;
       color: var(--red);
-      font-size: 16px;
+      font-size: 13.5px;
       font-weight: 700;
       line-height: 1.2;
     }
@@ -615,30 +622,6 @@
       letter-spacing: -0.015em;
     }
 
-    .template-list {
-      position: absolute;
-      top: 410px;
-      left: 108px;
-      width: 370px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      color: var(--gray);
-      font-size: 18px;
-      font-weight: 700;
-      line-height: 1.9;
-    }
-
-    .pending-all {
-      position: absolute;
-      top: 630px;
-      left: 108px;
-      margin: 0;
-      color: var(--red);
-      font-size: 20px;
-      font-weight: 700;
-    }
-
     .template-sheet {
       position: absolute;
       top: 234px;
@@ -677,17 +660,6 @@
       border-left: 10px solid var(--red);
     }
 
-    .template-sheet-label {
-      position: absolute;
-      top: 266px;
-      left: 600px;
-      margin: 0;
-      color: var(--gray);
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-    }
-
     .template-lines {
       position: absolute;
       top: 317px;
@@ -702,35 +674,19 @@
       pointer-events: none;
     }
 
-    .template-pending {
+    .template-combined {
       position: absolute;
-      top: 392px;
-      left: 900px;
+      top: 418px;
+      left: 726px;
+      width: 570px;
       margin: 0;
       color: var(--red);
       font-family: var(--display);
-      font-size: 50px;
+      font-size: 34px;
       font-weight: 700;
-      line-height: 1;
-    }
-
-    .template-note {
-      position: absolute;
-      top: 733px;
-      left: 597px;
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      margin: 0;
-      color: var(--gray);
-      font-size: 15px;
-    }
-
-    .template-note::before {
-      content: "";
-      width: 58px;
-      height: 2px;
-      background: var(--red);
+      line-height: 1.4;
+      text-align: center;
+      background: var(--white);
     }
 
     /* 05 · Edit or rerun */
@@ -748,28 +704,11 @@
       letter-spacing: -0.025em;
     }
 
-    .decision-subtitle {
-      position: absolute;
-      top: 148px;
-      left: 260px;
-      width: 1080px;
-      margin: 0;
-      text-align: center;
-      color: var(--gray);
-      font-size: 17px;
-      line-height: 1.3;
-    }
-
-    .decision-label {
-      top: 224px;
-      left: 106px;
-    }
-
     .decision-thesis {
       position: absolute;
       top: 264px;
       left: 106px;
-      width: 410px;
+      width: 500px;
       margin: 0;
       font-family: var(--display);
       font-size: 36px;
@@ -919,6 +858,16 @@
       background: var(--rule);
     }
 
+    .ordinary-arrow {
+      position: absolute;
+      top: 307px;
+      margin: 0;
+      color: var(--light-gray);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
     .ordinary-node {
       position: absolute;
       top: 324px;
@@ -937,10 +886,11 @@
 
     .ordinary-call {
       position: absolute;
-      top: 257px;
+      top: 385px;
       margin: 0;
-      color: var(--gray);
-      font-size: 13px;
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 700;
       line-height: 1.2;
       transform: translateX(-50%);
     }
@@ -959,8 +909,6 @@
     .harness-line {
       position: absolute;
       top: 618px;
-      left: 270px;
-      width: 1178px;
       height: 2px;
       background: var(--body);
     }
@@ -973,6 +921,16 @@
       border-top: 7px solid transparent;
       border-bottom: 7px solid transparent;
       border-left: 11px solid var(--body);
+    }
+
+    .harness-line.in {
+      left: 270px;
+      width: 160px;
+    }
+
+    .harness-line.out {
+      left: 1330px;
+      width: 118px;
     }
 
     .harness-start {
@@ -1006,21 +964,23 @@
 
     .harness-user {
       top: 646px;
-      left: 190px;
+      left: 186px;
+      width: 170px;
     }
 
     .harness-reply {
       top: 646px;
-      left: 1378px;
+      left: 1368px;
+      width: 160px;
       color: var(--red);
     }
 
     .harness-loop {
       position: absolute;
-      top: 556px;
-      left: 508px;
-      width: 714px;
-      height: 124px;
+      top: 548px;
+      left: 430px;
+      width: 900px;
+      height: 142px;
       border: 3px solid var(--red);
       border-radius: 16px;
       background: var(--white);
@@ -1028,8 +988,8 @@
 
     .harness-loop-label {
       position: absolute;
-      top: 574px;
-      left: 536px;
+      top: 18px;
+      left: 22px;
       margin: 0;
       color: var(--red);
       font-size: 13px;
@@ -1038,88 +998,58 @@
       line-height: 1;
     }
 
-    .loop-node {
+    .loop-repeat-count {
       position: absolute;
-      top: 608px;
+      top: 18px;
+      right: 22px;
       margin: 0;
-      font-size: 15px;
+      color: var(--red);
+      font-size: 13px;
       font-weight: 700;
       line-height: 1.2;
-      transform: translateY(-50%);
     }
 
-    .loop-node.model-a {
-      left: 536px;
-    }
-
-    .loop-node.result {
-      left: 757px;
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .loop-node.model-b {
-      left: 988px;
-    }
-
-    .loop-node.repeat {
-      left: 1108px;
-      color: var(--red);
-      font-size: 18px;
-    }
-
-    .loop-arrow {
+    .loop-sequence {
       position: absolute;
-      top: 618px;
-      width: 92px;
+      top: 48px;
+      left: 22px;
+      width: 856px;
+      display: grid;
+      grid-template-columns: auto 54px auto 54px auto 54px auto 54px auto;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .loop-node {
+      margin: 0;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .loop-arrow-shape {
+      position: relative;
+      width: 44px;
       height: 2px;
       background: var(--red);
     }
 
-    .loop-arrow::before,
-    .loop-arrow::after {
+    .loop-arrow-shape::after {
       content: "";
       position: absolute;
       top: -4px;
-      width: 0;
-      height: 0;
+      right: -1px;
       border-top: 5px solid transparent;
       border-bottom: 5px solid transparent;
-    }
-
-    .loop-arrow::before {
-      left: -1px;
-      border-right: 8px solid var(--red);
-    }
-
-    .loop-arrow::after {
-      right: -1px;
       border-left: 8px solid var(--red);
-    }
-
-    .loop-arrow.one {
-      left: 639px;
-    }
-
-    .loop-arrow.two {
-      left: 870px;
-    }
-
-    .loop-repeat-count {
-      position: absolute;
-      top: 638px;
-      left: 1106px;
-      margin: 0;
-      color: var(--red);
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1;
     }
 
     .context-note {
       position: absolute;
-      top: 728px;
-      left: 510px;
+      top: 718px;
+      left: 452px;
       margin: 0;
       color: var(--body);
       font-size: 19px;
@@ -1145,8 +1075,6 @@
       </section>
 
       <section class="slide" aria-roledescription="幻灯片" aria-label="第 2 页，共 6 页">
-        <p class="section-label">使用习惯的迁移</p>
-
         <p class="history-date history-old-date">2022 年底—2023 年初</p>
         <h2 class="history-title history-old-title">网页 / 手机端，一问一答</h2>
         <p class="history-product history-old-product">ChatGPT · Cherry Studio · OpenWebUI</p>
@@ -1162,8 +1090,10 @@
 
         <h2 class="opening-q1">桌面端 AI，多了什么<span class="red">？</span></h2>
         <div class="answer-one">
-          <p>共享工作环境</p>
-          <p>更强的可定制性</p>
+          <p class="answer-head">共享工作环境</p>
+          <p class="answer-use">省去逐份上传，任务直接在工作目录里取用材料。</p>
+          <p class="answer-head">更强的可定制性</p>
+          <p class="answer-use">工具、Skill 与流程可按工作方式配置。</p>
         </div>
 
         <h2 class="opening-q2">怎样提高效率，保证质量<span class="red">？</span></h2>
@@ -1196,7 +1126,7 @@
           <p class="chat-label model-label">模型</p>
           <div class="bubble model-bubble fish">
             <p class="fish-mark">？</p>
-            <p class="fish-copy">疑惑鱼 · 待补</p>
+            <p class="fish-copy">大肥鱼疑惑表情包待补</p>
           </div>
         </article>
 
@@ -1228,34 +1158,23 @@
       </section>
 
       <section class="slide" aria-roledescription="幻灯片" aria-label="第 4 页，共 6 页">
-        <p class="section-label red">PROMPT ENGINEERING</p>
         <h2 class="template-title">一份 Prompt 模板，应该交代什么<span class="red">？</span></h2>
-        <p class="template-caption">主流模型厂商的共通建议，经讲者归纳</p>
+        <p class="template-caption">主流模型厂商的共通建议</p>
 
         <div class="template-thesis">
           <h2>整理结构，<br>要求会变得更完整<span class="red">。</span></h2>
         </div>
-        <ul class="template-list">
-          <li>模板正文与字段</li>
-          <li>各部分的作用说明</li>
-          <li>第三种 Prompt 如何对应</li>
-        </ul>
-        <p class="pending-all">以上均待补</p>
 
         <div class="template-bracket" aria-hidden="true"></div>
         <div class="template-arrow" aria-hidden="true"></div>
         <div class="template-sheet"></div>
         <div class="template-lines" aria-hidden="true"></div>
-        <p class="template-sheet-label">模板正文</p>
-        <p class="template-pending">待补</p>
-        <p class="template-note">说明与对应关系待补</p>
+        <p class="template-combined">模板正文与各字段说明待补</p>
       </section>
 
       <section class="slide" aria-roledescription="幻灯片" aria-label="第 5 页，共 6 页">
         <h2 class="decision-title">接着改，还是重新跑<span class="red">？</span></h2>
-        <p class="decision-subtitle">先看这项要求，本来应该出现在哪里。</p>
 
-        <p class="section-label red decision-label">为什么会有差异</p>
         <p class="decision-thesis">信息在上下文中的位置，<br>会影响它能否被稳定利用。</p>
 
         <div class="research-frame"></div>
@@ -1269,10 +1188,10 @@
         <span class="dot red decision-line-end" aria-hidden="true"></span>
 
         <h3 class="decision-option continue">接着改</h3>
-        <p class="decision-detail continue">新增要求 · 方便比较<br>已有成果值得保留</p>
+        <p class="decision-detail continue">任务开始后新增的要求<br>方便比较，已有成果值得保留</p>
 
-        <h3 class="decision-option rerun">重新跑</h3>
-        <p class="decision-detail rerun">本该先说清的要求 · 收回原 Prompt<br>清理不打算保留的产物</p>
+        <h3 class="decision-option rerun">更值得重跑</h3>
+        <p class="decision-detail rerun">本该在开始前说清的要求<br>整理回原 Prompt，另开一轮</p>
       </section>
 
       <section class="slide" aria-roledescription="幻灯片" aria-label="第 6 页，共 6 页">
@@ -1282,6 +1201,10 @@
         <p class="ordinary-caption">可见轮次，对应可见回复</p>
 
         <div class="ordinary-line" aria-hidden="true"></div>
+        <p class="ordinary-arrow" style="left:407px" aria-hidden="true">→</p>
+        <p class="ordinary-arrow" style="left:701px" aria-hidden="true">→</p>
+        <p class="ordinary-arrow" style="left:998px" aria-hidden="true">→</p>
+        <p class="ordinary-arrow" style="left:1286px" aria-hidden="true">→</p>
         <span class="dot" style="top:324px;left:270px" aria-hidden="true"></span>
         <span class="dot" style="top:324px;left:560px" aria-hidden="true"></span>
         <span class="dot" style="top:324px;left:858px" aria-hidden="true"></span>
@@ -1293,30 +1216,36 @@
         <p class="ordinary-node" style="left:858px">消息 B</p>
         <p class="ordinary-node" style="left:1155px">回复 B</p>
         <p class="ordinary-node last" style="left:1434px">继续追加</p>
-        <p class="ordinary-call" style="left:560px">调用 1</p>
-        <p class="ordinary-call" style="left:1155px">调用 2</p>
+        <p class="ordinary-call" style="left:560px">模型调用 1</p>
+        <p class="ordinary-call" style="left:1155px">模型调用 2</p>
 
         <div class="rule lane-divider" aria-hidden="true"></div>
 
-        <p class="section-label red harness-label">HARNESS 内部多轮</p>
-        <div class="harness-line" aria-hidden="true"></div>
+        <p class="section-label red harness-label">Harness 内部多轮</p>
+        <div class="harness-line in" aria-hidden="true"></div>
         <span class="dot harness-start" aria-hidden="true"></span>
         <span class="harness-end" aria-hidden="true"></span>
         <p class="lane-label harness-user">你的一条消息</p>
         <p class="lane-label harness-reply">最终回复</p>
 
         <div class="harness-loop">
-          <p class="harness-loop-label">HARNESS</p>
-          <p class="loop-node model-a">Model</p>
-          <div class="loop-arrow one" aria-hidden="true"></div>
-          <p class="loop-node result">工具结果</p>
-          <div class="loop-arrow two" aria-hidden="true"></div>
-          <p class="loop-node model-b">Model</p>
-          <p class="loop-node repeat">…</p>
-          <p class="loop-repeat-count">× n</p>
+          <p class="harness-loop-label">Harness 内部</p>
+          <p class="loop-repeat-count">可能重复多次</p>
+          <div class="loop-sequence">
+            <span class="loop-node">模型</span>
+            <span class="loop-arrow-shape" aria-hidden="true"></span>
+            <span class="loop-node">发起读文件请求</span>
+            <span class="loop-arrow-shape" aria-hidden="true"></span>
+            <span class="loop-node">读取文件</span>
+            <span class="loop-arrow-shape" aria-hidden="true"></span>
+            <span class="loop-node">文件内容返回模型</span>
+            <span class="loop-arrow-shape" aria-hidden="true"></span>
+            <span class="loop-node">模型</span>
+          </div>
         </div>
+        <div class="harness-line out" aria-hidden="true"></div>
 
-        <p class="context-note">工具定义与工具结果，也会进入后续上下文。</p>
+        <p class="context-note">这些内部调用与工具结果，也会进入后续上下文。</p>
       </section>
     </div>
   </main>
