@@ -1,0 +1,12 @@
+{
+  "name": "agent-guide-folio-slides",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node deck.mjs"
+  },
+  "dependencies": {
+    "@oai/artifact-tool": "2.8.196"
+  }
+}
